@@ -278,9 +278,12 @@ function renderParty() {
   $('#answers').append(two);
 }
 
-function renderCast() {
+async function renderCast() {
   const r = game.r, item = game.cur.item, real = item.cast.slice(0, 3);
-  const others = shuffle([...new Set(pool().flatMap(x => x.cast.slice(0, 3)))].filter(n => !item.cast.includes(n))).slice(0, 6 - real.length);
+  // The library list only has 3 actors; a fake name must not be anyone from the full cast.
+  const full = await plex(`/library/metadata/${item.key}`).then(m => (m.Metadata[0].Role || []).map(x => x.tag), () => item.cast);
+  if (game?.r !== r) return;
+  const others = shuffle([...new Set(pool().flatMap(x => x.cast.slice(0, 3)))].filter(n => !full.includes(n) && !real.includes(n))).slice(0, 6 - real.length);
   const chips = el('div', 'chips'), check = el('button', 'wide', 'CHECK');
   for (const n of shuffle([...real, ...others])) { const b = el('button', 'chip', n); b.onclick = () => b.classList.toggle('on'); chips.append(b); }
   check.onclick = () => {
