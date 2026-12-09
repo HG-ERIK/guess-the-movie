@@ -235,7 +235,12 @@ function renderSearch() {
       if (seen.size === 4) break;
     }
   };
-  skip.onclick = () => { sugg.replaceChildren(Object.assign(filmButton(item, -1), { disabled: true, className: 'ans ok' })); answerFilm(false); };
+  // No idea ends the round with 0 points: no year or cast questions either.
+  skip.onclick = () => {
+    sugg.replaceChildren(Object.assign(filmButton(item, -1), { disabled: true, className: 'ans ok' }));
+    Object.assign(game.r, { yearDone: true, castDone: true });
+    answerFilm(false);
+  };
   $('#answers').append(inp, sugg, skip);
   setTimeout(() => inp.focus(), 0);
 }
