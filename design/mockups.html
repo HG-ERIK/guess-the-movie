@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guess the Movie – látványtervek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#E5A00D;--cream:#F6D27A;--amber:#C27C0E;--burnt:#9E4E10;--ink:#141517;--char:#282A2D;--okc:#2FA84F;--badc:#D63B3B;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0c0d;color:#eee;font-family:Archivo,sans-serif;padding:24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:center}
+figure{display:flex;flex-direction:column;gap:10px}
+figcaption{font:700 13px 'Space Mono',monospace;color:var(--gold);letter-spacing:.1em}
+.phone{width:360px;height:760px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ink)}
+.phone::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.18;mix-blend-mode:overlay;pointer-events:none}
+.phone>*{position:relative;z-index:1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+.ans.ok{background:var(--okc)!important;color:#fff!important;border-color:var(--okc)!important;box-shadow:none!important}
+.ans.bad{background:var(--badc)!important;color:#fff!important;border-color:var(--badc)!important;box-shadow:none!important}
+.ans.dim{opacity:.3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:34px}
+input[type=range]::-webkit-slider-runnable-track{height:var(--th,4px);background:var(--track,var(--char))}
+input[type=range]::-moz-range-track{height:var(--th,4px);background:var(--track,var(--char))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--tw,22px);height:30px;margin-top:calc(var(--th,4px)/2 - 15px);background:var(--gold);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:var(--tw,22px);height:30px;background:var(--gold);border:0;border-radius:0}
+.clip{aspect-ratio:16/9;background:radial-gradient(ellipse at 30% 40%,#4a4033,#16140f 70%);position:relative}
+.bar{height:4px;background:var(--char)}.bar i{display:block;height:100%;width:62%;background:var(--gold)}
+
+/* A — METRO */
+.a{background:radial-gradient(ellipse at 85% 0%,#3a2c12,transparent 60%),var(--ink)}
+.a header{padding:28px 0 0 22px;white-space:nowrap}
+.a h1{font-weight:200;font-size:58px;letter-spacing:-.03em;line-height:1;color:#fff}
+.a .sub{font-weight:400;font-size:15px;color:#999;margin-top:6px}
+.a .sub b{color:var(--gold);font-weight:600}
+.a .clip{margin:22px 22px 0}
+.a .clip span{position:absolute;left:12px;bottom:10px;font-weight:300;font-size:30px}
+.a .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 22px 0}
+.a .ans{aspect-ratio:1.25;padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);font-weight:600;font-size:19px;line-height:1.05;text-transform:lowercase}
+.a .ans small{font-size:13px;font-weight:400;opacity:.7}
+.a .ans:nth-child(1){background:var(--cream)}.a .ans:nth-child(2){background:var(--gold)}
+.a .ans:nth-child(3){background:var(--amber);color:#fff}.a .ans:nth-child(4){background:var(--burnt);color:#fff}
+.a .year{margin:auto 22px 26px}
+.a .year label{display:flex;justify-content:space-between;align-items:baseline;font-weight:300;font-size:15px;color:#999}
+.a .year output{font-weight:200;font-size:44px;color:#fff}
+
+/* B — CÍMKE / PLAKÁT */
+.b{background:radial-gradient(ellipse at 20% 30%,#3b3832,transparent 55%),radial-gradient(ellipse at 90% 80%,#2b2925,transparent 50%),#121212;font-family:Archivo;padding:22px}
+.b .crop{position:absolute;width:22px;height:22px;border:2px solid #ddd}
+.b .crop.tl{top:14px;left:14px;border-right:0;border-bottom:0}.b .crop.tr{top:14px;right:14px;border-left:0;border-bottom:0}
+.b .meta{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:22px 8px 0;font:700 11px 'Space Mono',monospace;color:#cfcfcf}
+.b .meta span:nth-child(even){text-align:right}
+.b .tag{display:inline-block;border:1.5px solid #cfcfcf;padding:1px 6px;font-weight:400}
+.b h1{font-stretch:125%;font-weight:900;font-size:46px;line-height:.95;margin:18px 0 0;color:#f2eee6;letter-spacing:-.01em}
+.b h1 em{font-style:normal;color:var(--gold)}
+.b hr{border:0;border-top:2px solid #e8e4dc;margin:14px -22px}
+.b .list{display:flex;flex-direction:column;gap:10px}
+.b .ans{display:flex;align-items:center;gap:14px;border:2px solid var(--c);padding:10px 12px;box-shadow:5px 5px 0 var(--c);font-weight:700;font-stretch:110%;font-size:17px;text-transform:uppercase;color:#f2eee6;background:#121212}
+.b .ans b{font:700 22px 'Space Mono',monospace;color:var(--c);width:20px}
+.b .ans:nth-child(1){--c:var(--cream)}.b .ans:nth-child(2){--c:var(--gold)}.b .ans:nth-child(3){--c:var(--amber)}.b .ans:nth-child(4){--c:#c8692a}
+.b .year{margin-top:auto;--track:repeating-linear-gradient(90deg,#cfcfcf 0 1px,transparent 1px 9px);--th:12px;--tw:6px}
+.b .year div{display:flex;justify-content:space-between;font:700 11px 'Space Mono',monospace;color:#cfcfcf}
+.b .year output{font:900 28px Archivo;font-stretch:125%;color:var(--gold)}
+.b .foot{display:flex;justify-content:space-between;align-items:end;margin-top:8px;font:700 11px 'Space Mono',monospace;color:#cfcfcf}
+.b .code{width:120px;height:26px;background:repeating-linear-gradient(90deg,#e8e4dc 0 2px,transparent 2px 4px,#e8e4dc 4px 5px,transparent 5px 9px,#e8e4dc 9px 12px,transparent 12px 14px)}
+
+/* C — VISSZHANG */
+.c{background:radial-gradient(circle,rgba(229,160,13,.55) 1.1px,transparent 1.4px) 0 0/6px 6px,var(--ink);font-family:'Bebas Neue',sans-serif}
+.c::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 0%,var(--ink) 45%);z-index:0}
+.c .top{display:flex;justify-content:space-between;padding:20px 20px 0;font:700 12px 'Space Mono',monospace;color:var(--gold)}
+.c .echo{padding:6px 20px 0;line-height:.86;font-size:64px}
+.c .echo p{color:transparent;background:repeating-linear-gradient(135deg,var(--gold) 0 2px,transparent 2px 5px);-webkit-background-clip:text;background-clip:text}
+.c .echo p.solid{color:var(--gold);background:none}
+.c .echo p:last-child{opacity:.45}
+.c .clip{margin:14px 20px 0;height:64px;aspect-ratio:auto;display:flex;align-items:center;gap:3px;padding:0 12px;background:#0a0a0a}
+.c .clip i{flex:1;background:var(--gold);opacity:.85}
+.c .list{display:flex;flex-direction:column;gap:6px;margin:10px 20px 0}
+.c .ans{padding:9px 14px 6px;font-size:30px;letter-spacing:.02em;color:var(--ink);display:flex;justify-content:space-between}
+.c .ans span{font:700 12px 'Space Mono',monospace;align-self:center}
+.c .ans:nth-child(1){background:var(--cream)}.c .ans:nth-child(2){background:var(--gold)}.c .ans:nth-child(3){background:var(--amber)}.c .ans:nth-child(4){background:var(--burnt);color:#f6e7d0}
+.c .year{margin:auto 20px 22px;--track:var(--gold);--th:3px;--tw:14px}
+.c .year div{display:flex;justify-content:space-between;align-items:end}
+.c .year output{font-size:72px;line-height:.8;color:var(--gold);text-shadow:0 -14px 0 rgba(229,160,13,.25),0 -28px 0 rgba(229,160,13,.1)}
+.c .year small{font:700 12px 'Space Mono',monospace;color:#aaa}
+
+/* D — PIXEL */
+.d{background:radial-gradient(ellipse at 100% 0%,#4a3208,var(--ink) 60%);font-family:Archivo}
+.d::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(229,160,13,.45) 1px,transparent 1.3px) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse at 100% 0%,#000,transparent 70%);mask:radial-gradient(ellipse at 100% 0%,#000,transparent 70%)}
+.d .top{display:flex;justify-content:space-between;align-items:start;padding:20px 20px 0}
+.d .score{font:400 34px Silkscreen,monospace;color:var(--gold);line-height:1}
+.d .score small{display:block;font:600 11px Archivo;letter-spacing:.15em;color:#c9a456;margin-bottom:6px}
+.d .icons{display:flex;gap:10px}.d .icons span{width:40px;height:40px;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:18px}
+.d svg{display:block;margin:18px auto 0}
+.d .q{text-align:center;font-size:20px;color:#f3e3be;margin-top:10px}
+.d .q b{color:var(--gold);font-weight:700}
+.d .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 22px 0}
+.d .ans{border:2px solid var(--c);box-shadow:6px 6px 0 var(--c);background:#120f0a;padding:12px 10px;min-height:70px;color:#f3e3be;font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.d .ans i{font:400 13px Silkscreen;color:var(--c);font-style:normal}
+.d .ans:nth-child(1){--c:var(--cream)}.d .ans:nth-child(2){--c:var(--gold)}.d .ans:nth-child(3){--c:var(--amber)}.d .ans:nth-child(4){--c:#c8692a}
+.d .year{margin:auto 22px 24px;--track:var(--char);--th:6px;--tw:18px}
+.d .year div{display:flex;justify-content:space-between;align-items:end;color:#c9a456;font-size:12px;letter-spacing:.15em;font-weight:600}
+.d .year output{font:400 30px Silkscreen;color:var(--gold)}
+</style>
+</head>
+<body>
+
+<figure><figcaption>A — METRO</figcaption>
+<section class="phone a">
+  <header><h1>melyik film?</h1><p class="sub">kör <b>3</b> / 10 · egyedül · <b>2 450</b> pont</p></header>
+  <div class="clip"><span>0:03</span></div><div class="bar" style="margin:0 22px"><i></i></div>
+  <div class="grid">
+    <button class="ans"><small>a</small>Memento</button>
+    <button class="ans" data-ok="1"><small>b</small>Inception</button>
+    <button class="ans"><small>c</small>Tenet</button>
+    <button class="ans"><small>d</small>The Prestige</button>
+  </div>
+  <div class="year"><label>melyik évben jelent meg?<output>2004</output></label><input type="range" min="1920" max="2026" value="2004"></div>
+</section></figure>
+
+<figure><figcaption>B — CÍMKE</figcaption>
+<section class="phone b">
+  <i class="crop tl"></i><i class="crop tr"></i>
+  <div class="meta"><span>REEL 03 / 10</span><span>TC 01:23:10:04</span><span>PONT 002 450</span><span><span class="tag">CSAK HANG</span></span></div>
+  <h1>MELYIK<br><em>FILM?</em></h1>
+  <hr>
+  <div class="list">
+    <button class="ans"><b>A</b>Memento</button>
+    <button class="ans" data-ok="1"><b>B</b>Inception</button>
+    <button class="ans"><b>C</b>Tenet</button>
+    <button class="ans"><b>D</b>The Prestige</button>
+  </div>
+  <div class="year"><div><span>MEGJELENÉS ÉVE</span><output>2004</output></div><input type="range" min="1920" max="2026" value="2004"><div><span>1920</span><span>2026</span></div></div>
+  <div class="foot"><span>NEHÉZ · 3 MP<br>×2.0 SZORZÓ</span><span class="code"></span></div>
+</section></figure>
+
+<figure><figcaption>C — VISSZHANG</figcaption>
+<section class="phone c">
+  <div class="top"><span>KÖR 03/10</span><span>2 450 PONT</span></div>
+  <div class="echo"><p>MELYIK FILM?</p><p class="solid">MELYIK FILM?</p><p>MELYIK FILM?</p></div>
+  <div class="clip"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:25%"></i><i style="height:75%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:85%"></i><i style="height:30%"></i><i style="height:60%"></i></div>
+  <div class="list">
+    <button class="ans">MEMENTO<span>A</span></button>
+    <button class="ans" data-ok="1">INCEPTION<span>B</span></button>
+    <button class="ans">TENET<span>C</span></button>
+    <button class="ans">THE PRESTIGE<span>D</span></button>
+  </div>
+  <div class="year"><div><output>2004</output><small>MELYIK ÉVBEN?</small></div><input type="range" min="1920" max="2026" value="2004"></div>
+</section></figure>
+
+<figure><figcaption>D — PIXEL</figcaption>
+<section class="phone d">
+  <div class="top"><div class="score"><small>PONT</small>2450</div><div class="icons"><span>♪</span><span>✕</span></div></div>
+  <svg width="150" height="150" viewBox="0 0 150 150" fill="none" stroke="#E5A00D" stroke-width="1.5">
+    <circle cx="75" cy="75" r="70" stroke-opacity=".25"/>
+    <circle cx="75" cy="75" r="70" stroke-width="5" stroke-dasharray="273 440" transform="rotate(-90 75 75)"/>
+    <circle cx="75" cy="75" r="52"/><circle cx="75" cy="75" r="10"/>
+    <circle cx="75" cy="44" r="13"/><circle cx="75" cy="106" r="13"/><circle cx="44" cy="75" r="13"/><circle cx="106" cy="75" r="13"/>
+  </svg>
+  <p class="q">Melyik film <b>szól</b>?</p>
+  <div class="grid">
+    <button class="ans"><i>A</i>Memento</button>
+    <button class="ans" data-ok="1"><i>B</i>Inception</button>
+    <button class="ans"><i>C</i>Tenet</button>
+    <button class="ans"><i>D</i>The Prestige</button>
+  </div>
+  <div class="year"><div><span>MEGJELENÉS</span><output>2004</output></div><input type="range" min="1920" max="2026" value="2004"></div>
+</section></figure>
+
+<script>
+document.querySelectorAll('.ans').forEach(b => b.onclick = () => {
+  const p = b.closest('.phone');
+  p.querySelectorAll('.ans').forEach(x => x.classList.remove('ok', 'bad', 'dim'));
+  p.querySelectorAll('.ans').forEach(x => x.classList.add(x.dataset.ok ? 'ok' : 'dim'));
+  if (!b.dataset.ok) b.classList.replace('dim', 'bad');
+});
+document.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => {
+  r.closest('.year').querySelector('output').value = r.value;
+  navigator.vibrate?.(8); // Android only; iPhone ignores it
+});
+</script>
+</body>
+</html>
