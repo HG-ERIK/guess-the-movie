@@ -269,7 +269,7 @@ function renderParty() {
   rv.replaceChildren(btn);
   btn.onclick = () => {
     rv.innerHTML = '';
-    rv.append(el('b', '', name(c.item)), el('span', '', [c.item.orig !== c.item.title && (set.titles === 'orig' ? c.item.title : c.item.orig), c.year, c.sub].filter(Boolean).join(' · ')));
+    rv.append(el('b', '', name(c.item)), el('span', '', [c.item.orig !== c.item.title && (set.titles === 'orig' ? c.item.title : c.item.orig), c.sub].filter(Boolean).join(' · ')));
   };
   const two = el('div', 'two'), yes = el('button', 'ans', 'GOT IT'), no = el('button', 'ans', 'MISSED');
   yes.onclick = () => { yes.classList.add('ok'); no.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(true); };
