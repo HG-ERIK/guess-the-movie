@@ -110,16 +110,24 @@ async function prepare(slot) {
   throw Error('CAN\'T LOAD CLIPS FROM PLEX');
 }
 
-// Loudness leveling: the compressor pulls loud clips down, the gain lifts the result back up.
-let actx, comp, gain;
+// Loudness leveling: an automatic gain steers every clip toward the same loudness, a limiter catches peaks.
+let actx, agc;
 function leveler() {
   if (actx) return actx.resume();
   if (!window.Hls?.isSupported()) return; // native HLS is cross-origin: routing it through Web Audio would mute it
   actx = new AudioContext();
-  comp = new DynamicsCompressorNode(actx, { threshold: -30, knee: 10, ratio: 6, attack: 0.005, release: 0.3 });
-  gain = new GainNode(actx, { gain: 2 });
-  comp.connect(gain).connect(actx.destination);
-  videos.forEach(v => actx.createMediaElementSource(v).connect(comp));
+  agc = new GainNode(actx);
+  const meter = new AnalyserNode(actx, { fftSize: 2048 }), buf = new Float32Array(2048);
+  const limiter = new DynamicsCompressorNode(actx, { threshold: -6, knee: 0, ratio: 20, attack: 0.002, release: 0.2 });
+  agc.connect(limiter).connect(actx.destination);
+  videos.forEach(v => { const s = actx.createMediaElementSource(v); s.connect(agc); s.connect(meter); });
+  setInterval(() => {
+    meter.getFloatTimeDomainData(buf);
+    const db = 10 * Math.log10(buf.reduce((p, x) => p + x * x, 0) / buf.length);
+    if (db < -60) return; // silence: keep the current gain instead of boosting noise
+    const target = Math.min(16, Math.max(0.25, 10 ** ((-20 - db) / 20))); // aim for -20 dB, at most +24 dB
+    agc.gain.setTargetAtTime(target, actx.currentTime, 0.4);
+  }, 100);
 }
 
 function playClip() {
