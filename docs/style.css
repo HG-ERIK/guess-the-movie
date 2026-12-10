@@ -35,8 +35,8 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .pts small{display:block;font:700 10px var(--mono)}
 
 /* setup */
-#opts{display:flex;flex-direction:column;gap:clamp(6px,1.6dvh,14px);margin:clamp(10px,2.5dvh,24px) 0}
-.opt label{display:block;margin-bottom:6px}
+#opts{display:flex;flex-direction:column;gap:clamp(4px,1.2dvh,14px);margin:clamp(6px,1.5dvh,24px) 0}
+.opt label{display:block;margin-bottom:clamp(3px,.6dvh,6px)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:2px solid var(--gold);text-align:center;font-size:clamp(18px,2.8dvh,22px);padding:clamp(4px,1dvh,8px) 4px clamp(2px,.5dvh,4px)}
 .seg button.on{background:var(--gold);color:var(--ink)}

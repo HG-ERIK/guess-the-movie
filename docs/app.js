@@ -25,20 +25,24 @@ async function loadLibrary() {
   }
 }
 
-// Hungarian titles from Plex's own metadata service, whatever the library language; cached between visits.
-async function loadHu() {
-  const cache = JSON.parse(localStorage.gtmHu || '{}'), all = [...lib.movie, ...lib.show];
-  const ids = [...new Set(all.filter(x => x.guid?.startsWith('plex://')).map(x => x.guid.split('/').pop()).filter(id => !(id in cache)))];
-  for (let i = 0; i < ids.length; i += 20) {
-    const j = await fetch(`https://metadata.provider.plex.tv/library/metadata/${ids.slice(i, i + 20).join(',')}?X-Plex-Language=hu-HU`,
+// Titles in a language from Plex's own metadata service, whatever the library language; cached between visits.
+async function loadTitles(lang) {
+  const key = 'gtmT_' + lang, cache = JSON.parse(localStorage[key] || '{}'), all = [...lib.movie, ...lib.show];
+  const id = x => x.guid?.startsWith('plex://') && x.guid.split('/').pop();
+  const ids = [...new Set(all.map(id).filter(i => i && !(i in cache)))];
+  await Promise.all(Array.from({ length: Math.ceil(ids.length / 20) }, async (_, n) => {
+    const i = n * 20, j = await fetch(`https://metadata.provider.plex.tv/library/metadata/${ids.slice(i, i + 20).join(',')}?X-Plex-Language=${lang === 'en' ? 'en-US' : LANG}`,
       { headers: { Accept: 'application/json', 'X-Plex-Token': localStorage.gtmUser || localStorage.gtmToken || '' } }).then(r => r.json()).catch(() => null);
     for (const m of j?.MediaContainer?.Metadata || []) cache[m.guid.split('/').pop()] = m.title;
-  }
-  localStorage.gtmHu = JSON.stringify(cache);
-  for (const x of all) if (x.guid?.startsWith('plex://')) x.hu = cache[x.guid.split('/').pop()];
+  }));
+  localStorage[key] = JSON.stringify(cache);
+  for (const x of all) if (id(x)) (x.t ||= {})[lang] = cache[id(x)];
 }
 
 // ---------- settings ----------
+// Title and audio language: English or the phone's own language.
+const LANG = navigator.language || 'en', LOCAL = LANG.slice(0, 2).toLowerCase();
+const LANGS = [...new Set(['en', LOCAL])].map(l => [l, new Intl.DisplayNames(['en'], { type: 'language' }).of(l).toUpperCase()]);
 const OPTIONS = [
   ['content', 'PLAY WITH', [['movie', 'MOVIES'], ['show', 'SERIES'], ['both', 'BOTH']]],
   ['clip', 'CLIP LENGTH', [[5, '5 SEC'], [10, '10 SEC']]],
@@ -47,11 +51,13 @@ const OPTIONS = [
   ['cast', 'CAST ROUND', [[0, 'OFF'], [1, 'ON']], 'solo'],
   ['players', 'PLAYERS', [[0, 'QUICK'], [2, '2'], [3, '3'], [4, '4']], 'party'],
   ['rounds', 'ROUNDS', [[5, '5'], [10, '10'], [20, '20']]],
-  ['titles', 'TITLES', [['local', 'AS IN PLEX'], ['orig', 'ORIGINAL'], ['hu', 'HUNGARIAN']]],
+  ['titles', 'TITLES', LANGS],
+  ['audio', 'AUDIO', LANGS],
 ];
-const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, titles: 'local', ...JSON.parse(localStorage.gtmSet || '{}') };
+const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, titles: 'en', audio: LOCAL, ...JSON.parse(localStorage.gtmSet || '{}') };
 if (![5, 10].includes(set.clip)) set.clip = 5; // older saves had 3 s
-const name = x => set.titles === 'orig' ? x.orig : set.titles === 'hu' && x.hu || x.title;
+for (const k of ['titles', 'audio']) if (!LANGS.some(([l]) => l === set[k])) set[k] = 'en';
+const name = x => x.t?.[set.titles] || x.title;
 const pool = () => set.content === 'both' ? [...lib.movie, ...lib.show] : lib[set.content];
 let mode = 'solo', game = null;
 
@@ -61,7 +67,7 @@ function renderSetup() {
   $('#setupTitle').textContent = mode === 'solo' ? 'SOLO' : 'PASS THE PHONE';
   $('#opts').replaceChildren();
   for (const [k, label, vals, only] of OPTIONS) {
-    if (only && only !== mode) continue;
+    if (only && only !== mode || vals.length < 2) continue;
     const d = el('div', 'opt'), seg = el('div', 'seg');
     d.append(el('label', 'mono', label), seg);
     for (const [v, t] of vals) {
@@ -85,12 +91,14 @@ function stopSlot(slot) {
   fetch(url('/video/:/transcode/universal/stop', { session: sess(slot) }), { keepalive: true }).catch(() => {});
 }
 
+const setAudio = (part, id) => fetch(url(`/library/parts/${part}`, { audioStreamID: id, allParts: 1 }), { method: 'PUT' });
+
 // A game that was left may still be loading; it must not touch the slots the new game uses.
 async function prepare(slot) {
   const g = game, live = () => { if (game !== g) throw Error('stale'); };
   for (let tries = 0; tries < 4; tries++) {
     const item = g.order[g.i++ % g.order.length];
-    let h = null;
+    let h = null, restore = null;
     try {
       let path = `/library/metadata/${item.key}`, dur = item.duration, year = item.year, sub = '';
       if (item.kind === 'show') {
@@ -100,6 +108,11 @@ async function prepare(slot) {
       }
       const offset = Math.floor(dur / 1000 * (0.15 + Math.random() * 0.65)); // skip intros and credits
       stopSlot(slot);
+      // Plex ignores a track in the request: switch the item's selected track, then put it back once the clip runs.
+      const part = (await plex(path)).Metadata[0].Media[0].Part[0], aud = (part.Stream || []).filter(s => s.streamType === 2);
+      const want = aud.find(s => s.languageTag === set.audio), was = aud.find(s => s.selected);
+      if (want && !want.selected) { await setAudio(part.id, want.id); if (was) restore = () => setAudio(part.id, was.id); }
+      live();
       const q = { path, protocol: 'hls', offset, directPlay: 0, directStream: 1, subtitles: 'none', session: sess(slot), 'X-Plex-Session-Identifier': sess(slot) };
       await plex('/video/:/transcode/universal/decision', q); // start.m3u8 fails with 400 without it
       live();
@@ -118,7 +131,7 @@ async function prepare(slot) {
     } catch (e) {
       if (game !== g) { if (h && hlsObj[slot] === h) stopSlot(slot); throw Error('stale'); }
       console.warn('skipped', item.title, e); stopSlot(slot);
-    }
+    } finally { restore?.(); }
   }
   throw Error('CAN\'T LOAD CLIPS FROM PLEX');
 }
@@ -181,7 +194,7 @@ async function startGame() {
   game.next = prepare(0); game.next.catch(() => {});
   show('game');
   const g = game;
-  if (set.titles === 'hu') await loadHu();
+  await loadTitles(set.titles);
   if (game === g) nextRound();
 }
 
@@ -248,7 +261,7 @@ function renderSearch() {
     sugg.replaceChildren();
     if (q.length < 2) return;
     for (const x of pool()) {
-      if (x.kind !== item.kind || seen.has(name(x)) || !norm(x.title + ' ' + x.orig + ' ' + (x.hu || '')).includes(q)) continue;
+      if (x.kind !== item.kind || seen.has(name(x)) || !norm([x.title, x.orig, ...Object.values(x.t || {})].join(' ')).includes(q)) continue;
       seen.add(name(x)); sugg.append(filmButton(x, -1));
       if (seen.size === 4) break;
     }
