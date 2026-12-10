@@ -197,11 +197,14 @@ async function nextRound() {
 }
 
 function choices(item) {
+  const kids = x => x.genres.some(t => /anim|csal|family|kid|child|gyerek/i.test(t));
   const p = pool().filter(x => x.kind === item.kind && name(x) !== name(item));
-  const sameGenre = shuffle(p.filter(x => x.genres.some(t => item.genres.includes(t))));
-  const nearYear = shuffle(p.filter(x => Math.abs(x.year - item.year) <= 3));
+  // same lead actors first, then shared genres, then close year; a little noise so decoys vary
+  const score = x => 10 * x.cast.filter(c => item.cast.includes(c)).length + 2 * x.genres.filter(t => item.genres.includes(t)).length
+    + (Math.abs(x.year - item.year) <= 3 ? 3 : Math.abs(x.year - item.year) <= 8 ? 1 : 0) + Math.random() * 2;
+  const ranked = p.filter(x => kids(x) === kids(item)).map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
   const out = [item];
-  for (const x of [sameGenre[0], nearYear[0], ...shuffle([...p])]) {
+  for (const x of [...ranked, ...shuffle([...p])]) {
     if (x && !out.some(o => name(o) === name(x))) out.push(x);
     if (out.length === 4) break;
   }
