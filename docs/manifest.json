@@ -3,7 +3,7 @@
   "short_name": "Guess Movie",
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#141517",
   "theme_color": "#141517",
   "icons": [
