@@ -2,6 +2,7 @@
 // UI text by language, keyed by the English text. {0}, {1} are filled in by L().
 const I18N = {
   hu: {
+    'TOTAL': 'ÖSSZESEN',
     'YEAR': 'ÉV',
     'SIGN OUT': 'KIJELENTKEZÉS', 'SIGN IN WITH PLEX': 'BELÉPÉS PLEX-FIÓKKAL', 'OPENS PLEX.TV, THEN COME BACK HERE': 'MEGNYITJA A PLEX.TV-T, UTÁNA GYERE VISSZA',
     'SOLO': 'SZÓLÓ', 'GUESS ALONE, SPEED COUNTS': 'EGYEDÜL, A GYORSASÁG IS SZÁMÍT', 'PASS THE PHONE': 'ADD TOVÁBB',
@@ -25,6 +26,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nincs elég cím a könyvtárban ehhez a beállításhoz.',
   },
   de: {
+    'TOTAL': 'GESAMT',
     'YEAR': 'JAHR',
     'SIGN OUT': 'ABMELDEN', 'SIGN IN WITH PLEX': 'MIT PLEX ANMELDEN', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ÖFFNET PLEX.TV, DANN HIERHER ZURÜCK',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'ALLEIN RATEN, TEMPO ZÄHLT', 'PASS THE PHONE': 'HANDY WEITERGEBEN',
@@ -48,6 +50,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nicht genug Titel in der Bibliothek für diese Auswahl.',
   },
   fr: {
+    'TOTAL': 'TOTAL',
     'YEAR': 'ANNÉE',
     'SIGN OUT': 'DÉCONNEXION', 'SIGN IN WITH PLEX': 'CONNEXION AVEC PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'OUVRE PLEX.TV, PUIS REVENEZ ICI',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'SEUL, LA VITESSE COMPTE', 'PASS THE PHONE': 'PASSE LE TÉLÉPHONE',
@@ -71,6 +74,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Pas assez de titres dans la bibliothèque pour ce choix.',
   },
   it: {
+    'TOTAL': 'TOTALE',
     'YEAR': 'ANNO',
     'SIGN OUT': 'ESCI', 'SIGN IN WITH PLEX': 'ACCEDI CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'APRE PLEX.TV, POI TORNA QUI',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'DA SOLO, CONTA LA VELOCITÀ', 'PASS THE PHONE': 'PASSA IL TELEFONO',
@@ -94,6 +98,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Non ci sono abbastanza titoli nella libreria per questa scelta.',
   },
   es: {
+    'TOTAL': 'TOTAL',
     'YEAR': 'AÑO',
     'SIGN OUT': 'CERRAR SESIÓN', 'SIGN IN WITH PLEX': 'ENTRAR CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ABRE PLEX.TV, LUEGO VUELVE AQUÍ',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'SOLO, LA VELOCIDAD CUENTA', 'PASS THE PHONE': 'PASA EL MÓVIL',
