@@ -83,7 +83,8 @@ function renderSetup() {
 // ---------- clips: two video slots, the next clip loads while the current round runs ----------
 const videos = [...document.querySelectorAll('#clip video')], hlsObj = [];
 const sess = slot => `${CID}-${slot}`;
-const clipMsg = t => $('#clipMsg').textContent = t;
+const clipMsg = t => { $('#clipMsg').textContent = t; $('#clip').classList.remove('busy'); };
+const busy = () => { clipMsg(''); $('#clip').classList.add('busy'); }; // grey shimmer while a clip loads
 let stopAt = 0;
 
 function stopSlot(slot) {
@@ -201,7 +202,7 @@ async function startGame() {
   if (pool().length < 4) return alert(L('Not enough titles in the library for this choice.'));
   game = { order: shuffle([...pool()]), i: 0, round: 0, scores: [0, 0, 0, 0], log: [] };
   game.next = prepare(0); game.next.catch(() => {});
-  clearRound(); clipMsg(L('LOADING CLIP…'));
+  clearRound(); busy();
   $('#roundNo').textContent = $('#roundInfo').textContent = ''; $('#pts').textContent = 0;
   show('game');
   const g = game;
@@ -220,7 +221,7 @@ async function nextRound() {
   clearRound();
   $('#yearLabel').textContent = L(mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR');
   $('#clip').classList.toggle('video', set.view === 'video');
-  clipMsg(L('LOADING CLIP…'));
+  busy();
   let c;
   try { c = await g.next; } catch (e) { clipMsg(e.message); return; }
   if (game !== g) return; // left the game while loading
@@ -292,7 +293,7 @@ function answerFilm(ok) {
     add(1, L('TITLE'), L('CORRECT'));
     if (mode === 'solo' && (!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, L('FAST'));
     if (set.clip === 5 || set.view === 'audio') add(1, L('HARD SETTINGS'));
-  } else line(L('TITLE'), L('WRONG'), 0);
+  } else { line(L('TITLE'), L('WRONG'), 0); navigator.vibrate?.(80); }
   next();
 }
 
@@ -339,7 +340,7 @@ async function renderCast() {
       if (on !== isReal) all = false;
       b.disabled = true;
     }
-    all ? add(1, L('CAST'), L('CORRECT')) : line(L('CAST'), L('WRONG'), 0);
+    if (all) add(1, L('CAST'), L('CORRECT')); else { line(L('CAST'), L('WRONG'), 0); navigator.vibrate?.(80); }
     r.castDone = true; check.remove(); next();
   };
   ask(L('WHO WAS IN IT?'));
