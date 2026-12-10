@@ -20,9 +20,22 @@ async function loadLibrary() {
   for (const s of (await plex('/library/sections')).Directory || []) {
     if (s.type !== 'movie' && s.type !== 'show') continue;
     for (const m of (await plex(`/library/sections/${s.key}/all`)).Metadata || []) lib[s.type].push({
-      kind: s.type, key: m.ratingKey, title: m.title, orig: m.originalTitle || m.title, year: m.year,
+      kind: s.type, key: m.ratingKey, guid: m.guid, title: m.title, orig: m.originalTitle || m.title, year: m.year,
       genres: (m.Genre || []).map(g => g.tag), cast: (m.Role || []).map(r => r.tag), duration: m.duration });
   }
+}
+
+// Hungarian titles from Plex's own metadata service, whatever the library language; cached between visits.
+async function loadHu() {
+  const cache = JSON.parse(localStorage.gtmHu || '{}'), all = [...lib.movie, ...lib.show];
+  const ids = [...new Set(all.filter(x => x.guid?.startsWith('plex://')).map(x => x.guid.split('/').pop()).filter(id => !(id in cache)))];
+  for (let i = 0; i < ids.length; i += 20) {
+    const j = await fetch(`https://metadata.provider.plex.tv/library/metadata/${ids.slice(i, i + 20).join(',')}?X-Plex-Language=hu-HU`,
+      { headers: { Accept: 'application/json', 'X-Plex-Token': localStorage.gtmUser || localStorage.gtmToken || '' } }).then(r => r.json()).catch(() => null);
+    for (const m of j?.MediaContainer?.Metadata || []) cache[m.guid.split('/').pop()] = m.title;
+  }
+  localStorage.gtmHu = JSON.stringify(cache);
+  for (const x of all) if (x.guid?.startsWith('plex://')) x.hu = cache[x.guid.split('/').pop()];
 }
 
 // ---------- settings ----------
@@ -34,11 +47,11 @@ const OPTIONS = [
   ['cast', 'CAST ROUND', [[0, 'OFF'], [1, 'ON']], 'solo'],
   ['players', 'PLAYERS', [[0, 'QUICK'], [2, '2'], [3, '3'], [4, '4']], 'party'],
   ['rounds', 'ROUNDS', [[5, '5'], [10, '10'], [20, '20']]],
-  ['titles', 'TITLES', [['local', 'HUNGARIAN'], ['orig', 'ORIGINAL']]],
+  ['titles', 'TITLES', [['local', 'AS IN PLEX'], ['orig', 'ORIGINAL'], ['hu', 'HUNGARIAN']]],
 ];
 const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, titles: 'local', ...JSON.parse(localStorage.gtmSet || '{}') };
 if (![5, 10].includes(set.clip)) set.clip = 5; // older saves had 3 s
-const name = x => set.titles === 'orig' ? x.orig : x.title;
+const name = x => set.titles === 'orig' ? x.orig : set.titles === 'hu' && x.hu || x.title;
 const pool = () => set.content === 'both' ? [...lib.movie, ...lib.show] : lib[set.content];
 let mode = 'solo', game = null;
 
@@ -162,12 +175,14 @@ const player = () => mode === 'party' && set.players ? (game.round - 1) % set.pl
 const showPts = () => $('#pts').textContent = mode === 'party' && !set.players ? game.r.pts : game.scores[player()];
 function add(n, why) { game.r.pts += n; game.scores[player()] += n; game.r.lines.push(`+${n} ${why}`); showPts(); }
 
-function startGame() {
+async function startGame() {
   if (pool().length < 4) return alert('Not enough titles in the library for this choice.');
   game = { order: shuffle([...pool()]), i: 0, round: 0, scores: [0, 0, 0, 0], log: [] };
   game.next = prepare(0); game.next.catch(() => {});
   show('game');
-  nextRound();
+  const g = game;
+  if (set.titles === 'hu') await loadHu();
+  if (game === g) nextRound();
 }
 
 async function nextRound() {
@@ -233,7 +248,7 @@ function renderSearch() {
     sugg.replaceChildren();
     if (q.length < 2) return;
     for (const x of pool()) {
-      if (x.kind !== item.kind || seen.has(name(x)) || !norm(x.title + ' ' + x.orig).includes(q)) continue;
+      if (x.kind !== item.kind || seen.has(name(x)) || !norm(x.title + ' ' + x.orig + ' ' + (x.hu || '')).includes(q)) continue;
       seen.add(name(x)); sugg.append(filmButton(x, -1));
       if (seen.size === 4) break;
     }
@@ -277,7 +292,7 @@ function renderParty() {
   rv.replaceChildren(btn);
   btn.onclick = () => {
     rv.innerHTML = '';
-    rv.append(el('b', '', name(c.item)), el('span', '', [c.item.orig !== c.item.title && (set.titles === 'orig' ? c.item.title : c.item.orig), c.sub].filter(Boolean).join(' · ')));
+    rv.append(el('b', '', name(c.item)), el('span', '', [[c.item.title, c.item.orig].find(t => t !== name(c.item)), c.sub].filter(Boolean).join(' · ')));
   };
   const two = el('div', 'two'), yes = el('button', 'ans', 'GOT IT'), no = el('button', 'ans', 'MISSED');
   yes.onclick = () => { yes.classList.add('ok'); no.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(true); };
@@ -377,7 +392,7 @@ async function findServer(userToken) {
       if (location.protocol === 'https:' && c.protocol !== 'https') continue; // https page can't call http
       try {
         const r = await fetch(`${c.uri}/identity?X-Plex-Token=${s.accessToken}`, { signal: AbortSignal.timeout(4000) });
-        if (r.ok) { localStorage.gtmServer = c.uri; localStorage.gtmToken = s.accessToken; return location.reload(); }
+        if (r.ok) { localStorage.gtmServer = c.uri; localStorage.gtmToken = s.accessToken; localStorage.gtmUser = userToken; return location.reload(); }
       } catch {}
     }
   }
@@ -385,7 +400,7 @@ async function findServer(userToken) {
 }
 
 $('#signin').onclick = () => signIn().catch(e => info(`SIGN-IN FAILED (${e.message})`));
-$('#signout').onclick = () => { localStorage.removeItem('gtmServer'); localStorage.removeItem('gtmToken'); location.reload(); };
+$('#signout').onclick = () => { localStorage.removeItem('gtmServer'); localStorage.removeItem('gtmToken'); localStorage.removeItem('gtmUser'); location.reload(); };
 $('#signout').hidden = !localStorage.gtmToken;
 document.querySelectorAll('[data-mode]').forEach(b => b.disabled = true);
 if (!SERVER) { info('SIGN IN TO PLAY'); $('#signin').hidden = false; document.querySelectorAll('[data-mode]').forEach(b => b.hidden = true); }
