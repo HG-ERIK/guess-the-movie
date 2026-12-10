@@ -168,7 +168,7 @@ function playClip() {
     .catch(() => clipMsg(L('TAP REPLAY')));
 }
 videos.forEach(v => v.ontimeupdate = () => {
-  if (game?.cur && v === videos[game.cur.slot] && v.currentTime >= stopAt) { v.pause(); $('#wave').classList.remove('on'); }
+  if (game?.cur && v === videos[game.cur.slot] && !v.seeking && v.currentTime >= stopAt) { v.pause(); $('#wave').classList.remove('on'); }
 });
 
 // ---------- year dial: drag the ruler under a fixed needle ----------
@@ -404,7 +404,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode =
 document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { stopAll(); game = null; show('home'); });
 $('#start').onclick = () => { leveler(); startGame(); };
 $('#again').onclick = () => { leveler(); startGame(); };
-$('#replay').onclick = () => game?.cur && playClip();
+$('#replay').onclick = () => { if (game?.cur) { leveler(); playClip(); } }; // phones suspend Web Audio while paused
 $('#gear').onclick = () => { renderSettings(); show('settings'); };
 
 function applyLang() {
