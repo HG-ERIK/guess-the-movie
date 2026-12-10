@@ -114,10 +114,12 @@ async function prepare(slot) {
       // Plex ignores a track in the request: switch the item's selected track, then put it back once the clip runs.
       const part = (await plex(path)).Metadata[0].Media[0].Part[0], aud = (part.Stream || []).filter(s => s.streamType === 2);
       const want = aud.find(s => s.languageTag === set.audio), was = aud.find(s => s.selected);
-      if (want && !want.selected) { await setAudio(part.id, want.id); if (was) restore = () => setAudio(part.id, was.id); }
+      // Always set it explicitly: a track shown as selected can still lose to the account's language preference.
+      if (want) { await setAudio(part.id, want.id); if (was && was !== want) restore = () => setAudio(part.id, was.id); }
       live();
       const q = { path, protocol: 'hls', offset, directPlay: 0, directStream: 1, subtitles: 'none', session: sess(slot), 'X-Plex-Session-Identifier': sess(slot) };
-      await plex('/video/:/transcode/universal/decision', q); // start.m3u8 fails with 400 without it
+      const d = await plex('/video/:/transcode/universal/decision', q); // start.m3u8 fails with 400 without it
+      const lang = d.Metadata?.[0]?.Media?.[0]?.Part?.[0]?.Stream?.find(s => s.streamType === 2)?.languageTag;
       live();
       const v = videos[slot], src = url('/video/:/transcode/universal/start.m3u8', q);
       const start = await new Promise((res, rej) => {
@@ -130,7 +132,7 @@ async function prepare(slot) {
         } else { v.src = src; v.onerror = () => rej(Error('media')); v.load(); }
       });
       live();
-      return { item, year, sub, slot, start };
+      return { item, year, sub, slot, start, lang };
     } catch (e) {
       if (game !== g) { if (h && hlsObj[slot] === h) stopSlot(slot); throw Error('stale'); }
       console.warn('skipped', item.title, e); stopSlot(slot);
@@ -243,6 +245,7 @@ async function nextRound() {
   try { c = await g.next; } catch (e) { clipMsg(e.message); return; }
   if (game !== g) return; // left the game while loading
   g.cur = c;
+  if (c.lang) $('#roundInfo').textContent += ` · ${c.lang.toUpperCase()}`; // audio language actually sent
   g.next = prepare(1 - c.slot); g.next.catch(() => {});
   videos[c.slot].classList.add('cur');
   ask(L(c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?'));
