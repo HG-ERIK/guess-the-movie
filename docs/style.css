@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-a
 input{font:700 16px var(--mono);color:var(--gold);background:#0a0a0a;border:2px solid var(--gold);padding:12px;width:100%;outline:0;border-radius:0}
 .mono{font:700 13px var(--mono);letter-spacing:.08em}
 
-.phone{width:100%;max-width:430px;min-height:100%;display:flex;flex-direction:column;position:relative;padding:calc(14px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+.phone{width:100%;min-height:100%;display:flex;flex-direction:column;position:relative;padding:calc(14px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
   background:radial-gradient(circle,rgba(229,160,13,.5) 1.1px,transparent 1.4px) 0 0/6px 6px,var(--ink)}
 .phone::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 0%,var(--ink) 40%);pointer-events:none}
 section{position:relative;display:flex;flex-direction:column;flex:1}
@@ -121,7 +121,7 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 
 /* landscape: two columns */
 @media (orientation:landscape){
-  .phone{max-width:960px;padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+  .phone{max-width:1400px;padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
   section{display:grid;grid-template-columns:3fr 2fr;column-gap:24px;align-content:start}
   #home{align-content:center}
   #home>*{grid-column:1}
