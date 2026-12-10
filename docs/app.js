@@ -190,10 +190,19 @@ const showPts = () => $('#pts').textContent = mode === 'party' && !set.players ?
 const line = (label, detail, n) => game.r.lines.push([label, detail, n]);
 function add(n, label, detail = '') { game.r.pts += n; game.scores[player()] += n; line(label, detail, n); showPts(); }
 
+// Empty the game screen so nothing from the last round shows while the next one loads.
+function clearRound() {
+  $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true; $('#step').hidden = true; $('#yearLabel').className = 'mono';
+  $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
+  videos.forEach(v => v.classList.remove('cur')); ask('');
+}
+
 async function startGame() {
   if (pool().length < 4) return alert(L('Not enough titles in the library for this choice.'));
   game = { order: shuffle([...pool()]), i: 0, round: 0, scores: [0, 0, 0, 0], log: [] };
   game.next = prepare(0); game.next.catch(() => {});
+  clearRound(); clipMsg(L('LOADING CLIP…'));
+  $('#roundNo').textContent = $('#roundInfo').textContent = ''; $('#pts').textContent = 0;
   show('game');
   const g = game;
   await loadTitles(set.titles);
@@ -208,12 +217,9 @@ async function nextRound() {
   $('#roundNo').textContent = L('ROUND {0} / {1}', pad(g.round), pad(set.rounds));
   $('#roundInfo').textContent = mode === 'party' && set.players ? L("PLAYER {0}'S TURN", player() + 1) : `${L(set.clip + ' SEC')} · ${L(set.view === 'audio' ? 'AUDIO' : 'VIDEO')}`;
   showPts();
-  $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true; $('#step').hidden = true; $('#yearLabel').className = 'mono';
-  $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
+  clearRound();
   $('#yearLabel').textContent = L(mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR');
   $('#clip').classList.toggle('video', set.view === 'video');
-  videos.forEach(v => v.classList.remove('cur'));
-  $('#question').textContent = $('#question').dataset.t = '';
   clipMsg(L('LOADING CLIP…'));
   let c;
   try { c = await g.next; } catch (e) { clipMsg(e.message); return; }
