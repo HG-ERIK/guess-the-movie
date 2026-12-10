@@ -90,7 +90,8 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .year .wide{font-size:clamp(20px,2.8dvh,26px);padding:clamp(5px,1.2dvh,10px) 14px clamp(2px,.8dvh,6px)}
 .year.locked .dial{opacity:.35;pointer-events:none}
 
-#result{margin-top:auto;padding-top:clamp(6px,1.6dvh,16px)}
+#result{margin-top:auto;padding-top:clamp(6px,1.6dvh,16px);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+#result .big{grid-column:2;grid-row:1/3;margin:0 6px 6px 0}
 #result .gain{font-size:clamp(32px,6dvh,64px);line-height:.85;text-align:center}
 #result .lines{font:700 11px var(--mono);text-align:center;margin:4px 0 8px;line-height:1.7}
 
