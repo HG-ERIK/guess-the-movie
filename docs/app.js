@@ -260,7 +260,6 @@ function renderSearch() {
     answerFilm(false);
   };
   $('#answers').append(inp, sugg, skip);
-  setTimeout(() => inp.focus(), 0);
 }
 
 function answerFilm(ok) {
