@@ -2,6 +2,7 @@
 // UI text by language, keyed by the English text. {0}, {1} are filled in by L().
 const I18N = {
   hu: {
+    'COPY DEBUG INFO': 'HIBAINFÓ MÁSOLÁSA', 'COPIED': 'MÁSOLVA',
     'READY': 'KÉSZ', 'PASS THE PHONE TO PLAYER {0}': 'ADD ÁT A TELEFONT: {0}. JÁTÉKOS', 'TAKE TURNS, EACH ONE GUESSES': 'FELVÁLTVA, MINDENKI MAGÁNAK TIPPEL',
     'TOTAL': 'ÖSSZESEN',
     'YEAR': 'ÉV',
@@ -27,6 +28,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nincs elég cím a könyvtárban ehhez a beállításhoz.',
   },
   de: {
+    'COPY DEBUG INFO': 'DEBUG-INFO KOPIEREN', 'COPIED': 'KOPIERT',
     'READY': 'BEREIT', 'PASS THE PHONE TO PLAYER {0}': 'GIB DAS HANDY AN SPIELER {0}', 'TAKE TURNS, EACH ONE GUESSES': 'ABWECHSELND, JEDER RÄT SELBST',
     'TOTAL': 'GESAMT',
     'YEAR': 'JAHR',
@@ -52,6 +54,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nicht genug Titel in der Bibliothek für diese Auswahl.',
   },
   fr: {
+    'COPY DEBUG INFO': 'COPIER LES INFOS DE DÉBOGAGE', 'COPIED': 'COPIÉ',
     'READY': 'PRÊT', 'PASS THE PHONE TO PLAYER {0}': 'PASSE LE TÉLÉPHONE AU JOUEUR {0}', 'TAKE TURNS, EACH ONE GUESSES': 'CHACUN SON TOUR, CHACUN DEVINE',
     'TOTAL': 'TOTAL',
     'YEAR': 'ANNÉE',
@@ -77,6 +80,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Pas assez de titres dans la bibliothèque pour ce choix.',
   },
   it: {
+    'COPY DEBUG INFO': 'COPIA INFO DEBUG', 'COPIED': 'COPIATO',
     'READY': 'PRONTO', 'PASS THE PHONE TO PLAYER {0}': 'PASSA IL TELEFONO AL GIOCATORE {0}', 'TAKE TURNS, EACH ONE GUESSES': 'A TURNO, OGNUNO INDOVINA',
     'TOTAL': 'TOTALE',
     'YEAR': 'ANNO',
@@ -102,6 +106,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Non ci sono abbastanza titoli nella libreria per questa scelta.',
   },
   es: {
+    'COPY DEBUG INFO': 'COPIAR INFO DE DEPURACIÓN', 'COPIED': 'COPIADO',
     'READY': 'LISTO', 'PASS THE PHONE TO PLAYER {0}': 'PASA EL MÓVIL AL JUGADOR {0}', 'TAKE TURNS, EACH ONE GUESSES': 'POR TURNOS, CADA UNO ADIVINA',
     'TOTAL': 'TOTAL',
     'YEAR': 'AÑO',

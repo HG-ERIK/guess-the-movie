@@ -443,17 +443,26 @@ async function signIn() {
 async function findServer(userToken) {
   info('LOOKING FOR YOUR SERVER…');
   const res = await fetch('https://clients.plex.tv/api/v2/resources?includeHttps=1&includeRelay=1', { headers: { ...PLEXTV, 'X-Plex-Token': userToken } }).then(r => r.json());
+  const servers = res.filter(r => r.provides.includes('server'));
+  // Debug report for the user to copy when nothing is reachable; the plex.direct hash is left out.
+  const dbg = [$('.ver').textContent, navigator.userAgent, `RESOURCES ${res.length} SERVERS ${servers.length}`];
   // shortcut: takes the first reachable server, owned ones first; add a picker if several servers are shared with you.
-  for (const s of res.filter(r => r.provides.includes('server')).sort((a, b) => b.owned - a.owned)) {
+  for (const s of servers.sort((a, b) => b.owned - a.owned)) {
+    dbg.push(`SERVER owned=${s.owned} presence=${s.presence} token=${!!s.accessToken} conns=${s.connections.length}`);
     for (const c of [...s.connections].sort((a, b) => a.relay - b.relay || b.local - a.local)) {
-      if (location.protocol === 'https:' && c.protocol !== 'https') continue; // https page can't call http
+      const tag = `${c.uri.replace(/\.[0-9a-f]{32}\./, '.…')} local=${c.local} relay=${c.relay}`;
+      if (location.protocol === 'https:' && c.protocol !== 'https') { dbg.push(`  ${tag} SKIP http`); continue; } // https page can't call http
       try {
         const r = await fetch(`${c.uri}/identity?X-Plex-Token=${s.accessToken}`, { signal: AbortSignal.timeout(4000) });
         if (r.ok) { localStorage.gtmServer = c.uri; localStorage.gtmToken = s.accessToken; localStorage.gtmUser = userToken; return location.reload(); }
-      } catch {}
+        dbg.push(`  ${tag} HTTP ${r.status}`);
+      } catch (e) { dbg.push(`  ${tag} ${e.name}: ${e.message}`); }
     }
   }
   info('NO REACHABLE PLEX SERVER FOUND');
+  const b = $('#debug');
+  b.hidden = false;
+  b.onclick = () => navigator.clipboard.writeText(dbg.join('\n')).then(() => b.textContent = L('COPIED'), () => prompt('', dbg.join(' | ')));
 }
 
 $('#signin').onclick = () => signIn().catch(e => info('SIGN-IN FAILED ({0})', e.message));
