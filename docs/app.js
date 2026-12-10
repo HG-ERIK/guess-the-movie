@@ -31,7 +31,7 @@ async function loadTitles(lang) {
   const id = x => x.guid?.startsWith('plex://') && x.guid.split('/').pop();
   const ids = [...new Set(all.map(id).filter(i => i && !(i in cache)))];
   await Promise.all(Array.from({ length: Math.ceil(ids.length / 20) }, async (_, n) => {
-    const i = n * 20, j = await fetch(`https://metadata.provider.plex.tv/library/metadata/${ids.slice(i, i + 20).join(',')}?X-Plex-Language=${lang === 'en' ? 'en-US' : LANG}`,
+    const i = n * 20, j = await fetch(`https://metadata.provider.plex.tv/library/metadata/${ids.slice(i, i + 20).join(',')}?X-Plex-Language=${lang === 'en' ? 'en-US' : lang}`,
       { headers: { Accept: 'application/json', 'X-Plex-Token': localStorage.gtmUser || localStorage.gtmToken || '' } }).then(r => r.json()).catch(() => null);
     for (const m of j?.MediaContainer?.Metadata || []) cache[m.guid.split('/').pop()] = m.title;
   }));
@@ -40,15 +40,12 @@ async function loadTitles(lang) {
 }
 
 // ---------- settings ----------
-// Title and audio language: English or the phone's own language.
-// Phone language first; an English phone falls back to the country of its time zone.
-const ZONES = { Budapest: 'hu', Rome: 'it', Paris: 'fr', Berlin: 'de', Vienna: 'de', Zurich: 'de', Madrid: 'es', Lisbon: 'pt', Amsterdam: 'nl', Brussels: 'nl',
-  Warsaw: 'pl', Prague: 'cs', Bratislava: 'sk', Bucharest: 'ro', Belgrade: 'sr', Zagreb: 'hr', Ljubljana: 'sl', Athens: 'el', Stockholm: 'sv', Oslo: 'no',
-  Copenhagen: 'da', Helsinki: 'fi', Kiev: 'uk', Kyiv: 'uk', Istanbul: 'tr', Moscow: 'ru' };
-const LANG = (navigator.languages || [navigator.language]).find(l => !/^en/i.test(l))
-  || ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()] || 'en';
-const LOCAL = LANG.slice(0, 2).toLowerCase();
-const LANGS = [...new Set(['en', LOCAL])].map(l => [l, new Intl.DisplayNames(['en'], { type: 'language' }).of(l).toUpperCase()]);
+// App, title and audio language. First run: the phone's language, or on an English phone the country of its time zone.
+const LANGS = [['en', 'ENGLISH'], ['hu', 'MAGYAR'], ['de', 'DEUTSCH'], ['fr', 'FRANÇAIS'], ['it', 'ITALIANO'], ['es', 'ESPAÑOL']];
+const ZONES = { Budapest: 'hu', Berlin: 'de', Vienna: 'de', Zurich: 'de', Paris: 'fr', Brussels: 'fr', Rome: 'it', Madrid: 'es' };
+const LOCAL = [...(navigator.languages || [navigator.language]).map(l => l.slice(0, 2).toLowerCase()), ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()]]
+  .find(l => l !== 'en' && LANGS.some(([c]) => c === l)) || 'en';
+const L = (s, ...a) => (I18N[set.ui]?.[s] || s).replace(/\{(\d)\}/g, (_, i) => a[i]);
 const OPTIONS = [
   ['content', 'PLAY WITH', [['movie', 'MOVIES'], ['show', 'SERIES'], ['both', 'BOTH']]],
   ['clip', 'CLIP LENGTH', [[5, '5 SEC'], [10, '10 SEC']]],
@@ -57,12 +54,10 @@ const OPTIONS = [
   ['cast', 'CAST ROUND', [[0, 'OFF'], [1, 'ON']], 'solo'],
   ['players', 'PLAYERS', [[0, 'QUICK'], [2, '2'], [3, '3'], [4, '4']], 'party'],
   ['rounds', 'ROUNDS', [[5, '5'], [10, '10'], [20, '20']]],
-  ['titles', 'TITLES', LANGS],
-  ['audio', 'AUDIO', LANGS],
 ];
-const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, titles: 'en', audio: LOCAL, ...JSON.parse(localStorage.gtmSet || '{}') };
+const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, ui: LOCAL, titles: 'en', audio: LOCAL, ...JSON.parse(localStorage.gtmSet || '{}') };
 if (![5, 10].includes(set.clip)) set.clip = 5; // older saves had 3 s
-for (const k of ['titles', 'audio']) if (!LANGS.some(([l]) => l === set[k])) set[k] = 'en';
+for (const k of ['ui', 'titles', 'audio']) if (!LANGS.some(([l]) => l === set[k])) set[k] = 'en';
 const name = x => x.t?.[set.titles] || x.title;
 const pool = () => set.content === 'both' ? [...lib.movie, ...lib.show] : lib[set.content];
 let mode = 'solo', game = null;
@@ -70,14 +65,14 @@ let mode = 'solo', game = null;
 function show(id) { document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id); scrollTo(0, 0); }
 
 function renderSetup() {
-  $('#setupTitle').textContent = mode === 'solo' ? 'SOLO' : 'PASS THE PHONE';
+  $('#setupTitle').textContent = L(mode === 'solo' ? 'SOLO' : 'PASS THE PHONE');
   $('#opts').replaceChildren();
   for (const [k, label, vals, only] of OPTIONS) {
-    if (only && only !== mode || vals.length < 2) continue;
+    if (only && only !== mode) continue;
     const d = el('div', 'opt'), seg = el('div', 'seg');
-    d.append(el('label', 'mono', label), seg);
-    for (const [v, t] of vals) {
-      const b = el('button', set[k] === v ? 'on' : '', t);
+    d.append(el('label', 'mono', L(label)), seg);
+    for (const [v, text] of vals) {
+      const b = el('button', set[k] === v ? 'on' : '', L(text));
       b.onclick = () => { set[k] = v; localStorage.gtmSet = JSON.stringify(set); renderSetup(); };
       seg.append(b);
     }
@@ -139,7 +134,7 @@ async function prepare(slot) {
       console.warn('skipped', item.title, e); stopSlot(slot);
     } finally { restore?.(); }
   }
-  throw Error('CAN\'T LOAD CLIPS FROM PLEX');
+  throw Error(L("CAN'T LOAD CLIPS FROM PLEX"));
 }
 
 // Loudness leveling: an automatic gain steers every clip toward the same loudness, a limiter catches peaks.
@@ -166,7 +161,7 @@ function playClip() {
   const c = game.cur, v = videos[c.slot];
   v.currentTime = c.start; stopAt = c.start + set.clip;
   v.play().then(() => { clipMsg(''); $('#wave').classList.add('on'); game.r.t0 ??= performance.now(); })
-    .catch(() => clipMsg('TAP REPLAY'));
+    .catch(() => clipMsg(L('TAP REPLAY')));
 }
 videos.forEach(v => v.ontimeupdate = () => {
   if (game?.cur && v === videos[game.cur.slot] && v.currentTime >= stopAt) { v.pause(); $('#wave').classList.remove('on'); }
@@ -195,7 +190,7 @@ const showPts = () => $('#pts').textContent = mode === 'party' && !set.players ?
 function add(n, why) { game.r.pts += n; game.scores[player()] += n; game.r.lines.push(`+${n} ${why}`); showPts(); }
 
 async function startGame() {
-  if (pool().length < 4) return alert('Not enough titles in the library for this choice.');
+  if (pool().length < 4) return alert(L('Not enough titles in the library for this choice.'));
   game = { order: shuffle([...pool()]), i: 0, round: 0, scores: [0, 0, 0, 0], log: [] };
   game.next = prepare(0); game.next.catch(() => {});
   show('game');
@@ -209,23 +204,23 @@ async function nextRound() {
   const g = game;
   g.round++;
   g.r = { pts: 0, lines: [], film: null, yearDone: false, castDone: false };
-  $('#roundNo').textContent = `ROUND ${pad(g.round)} / ${pad(set.rounds)}`;
-  $('#roundInfo').textContent = mode === 'party' && set.players ? `PLAYER ${player() + 1}'S TURN` : `${set.clip}S · ${set.view === 'audio' ? 'AUDIO' : 'VIDEO'}`;
+  $('#roundNo').textContent = L('ROUND {0} / {1}', pad(g.round), pad(set.rounds));
+  $('#roundInfo').textContent = mode === 'party' && set.players ? L("PLAYER {0}'S TURN", player() + 1) : `${L(set.clip + ' SEC')} · ${L(set.view === 'audio' ? 'AUDIO' : 'VIDEO')}`;
   showPts();
   $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true;
   $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
-  $('#yearLabel').textContent = mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR';
+  $('#yearLabel').textContent = L(mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR');
   $('#clip').classList.toggle('video', set.view === 'video');
   videos.forEach(v => v.classList.remove('cur'));
   $('#question').textContent = $('#question').dataset.t = '';
-  clipMsg('LOADING CLIP…');
+  clipMsg(L('LOADING CLIP…'));
   let c;
   try { c = await g.next; } catch (e) { clipMsg(e.message); return; }
   if (game !== g) return; // left the game while loading
   g.cur = c;
   g.next = prepare(1 - c.slot); g.next.catch(() => {});
   videos[c.slot].classList.add('cur');
-  ask(c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?');
+  ask(L(c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?'));
   mode === 'solo' ? (set.answer === 'search' ? renderSearch() : renderChoices()) : renderParty();
   playClip();
 }
@@ -260,8 +255,8 @@ function filmButton(x, i) {
 const renderChoices = () => $('#answers').append(...choices(game.cur.item).map(filmButton));
 
 function renderSearch() {
-  const item = game.cur.item, inp = el('input'), sugg = el('div', 'sugg'), skip = el('button', 'wide', 'NO IDEA');
-  inp.placeholder = 'TYPE THE TITLE…';
+  const item = game.cur.item, inp = el('input'), sugg = el('div', 'sugg'), skip = el('button', 'wide', L('NO IDEA'));
+  inp.placeholder = L('TYPE THE TITLE…');
   inp.oninput = () => {
     const q = norm(inp.value.trim()), seen = new Set();
     sugg.replaceChildren();
@@ -287,10 +282,10 @@ function answerFilm(ok) {
   r.film = ok;
   if (inp) { inp.disabled = true; skip?.remove(); }
   if (ok) {
-    add(1, 'TITLE');
-    if (mode === 'solo' && (!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, 'FAST');
-    if (set.clip === 5 || set.view === 'audio') add(1, 'HARD SETTINGS');
-  } else r.lines.push('TITLE MISSED');
+    add(1, L('TITLE'));
+    if (mode === 'solo' && (!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, L('FAST'));
+    if (set.clip === 5 || set.view === 'audio') add(1, L('HARD SETTINGS'));
+  } else r.lines.push(L('TITLE MISSED'));
   next();
 }
 
@@ -298,21 +293,21 @@ $('#lockYear').onclick = () => {
   const r = game.r, real = game.cur.year, d = Math.abs(year - real);
   if (r.yearDone) return;
   r.yearDone = true;
-  if (d === 0) add(2, 'EXACT YEAR'); else if (d <= 3) add(1, 'YEAR CLOSE'); else r.lines.push(`YEAR OFF BY ${d}`);
+  if (d === 0) add(2, L('EXACT YEAR')); else if (d <= 3) add(1, L('YEAR CLOSE')); else r.lines.push(L('YEAR OFF BY {0}', d));
   $('#yearbox').classList.add('locked'); $('#lockYear').hidden = true;
   $('#year').innerHTML = `${year}<small>→ ${real}</small>`;
   next();
 };
 
 function renderParty() {
-  const c = game.cur, rv = $('#reveal'), btn = el('button', 'wide', 'SHOW ANSWER');
+  const c = game.cur, rv = $('#reveal'), btn = el('button', 'wide', L('SHOW ANSWER'));
   rv.hidden = false;
   rv.replaceChildren(btn);
   btn.onclick = () => {
     rv.innerHTML = '';
     rv.append(el('b', '', name(c.item)), el('span', '', [[c.item.title, c.item.orig].find(t => t !== name(c.item)), c.sub].filter(Boolean).join(' · ')));
   };
-  const two = el('div', 'two'), yes = el('button', 'ans', 'GOT IT'), no = el('button', 'ans', 'MISSED');
+  const two = el('div', 'two'), yes = el('button', 'ans', L('GOT IT')), no = el('button', 'ans', L('MISSED'));
   yes.onclick = () => { yes.classList.add('ok'); no.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(true); };
   no.onclick = () => { no.classList.add('bad'); yes.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(false); };
   two.append(yes, no);
@@ -325,7 +320,7 @@ async function renderCast() {
   const full = await plex(`/library/metadata/${item.key}`).then(m => (m.Metadata[0].Role || []).map(x => x.tag), () => item.cast);
   if (game?.r !== r) return;
   const others = shuffle([...new Set(pool().flatMap(x => x.cast.slice(0, 3)))].filter(n => !full.includes(n) && !real.includes(n))).slice(0, 6 - real.length);
-  const chips = el('div', 'chips'), check = el('button', 'wide', 'CHECK');
+  const chips = el('div', 'chips'), check = el('button', 'wide', L('CHECK'));
   for (const n of shuffle([...real, ...others])) { const b = el('button', 'chip', n); b.onclick = () => b.classList.toggle('on'); chips.append(b); }
   check.onclick = () => {
     let all = true;
@@ -335,11 +330,11 @@ async function renderCast() {
       if (on !== isReal) all = false;
       b.disabled = true;
     }
-    all ? add(1, 'CAST') : r.lines.push('CAST MISSED');
+    all ? add(1, L('CAST')) : r.lines.push(L('CAST MISSED'));
     r.castDone = true; check.remove(); next();
   };
-  ask('WHO WAS IN IT?');
-  $('#answers').replaceChildren(el('p', 'mono hint', 'PICK ALL THE ACTORS IN IT.'), chips, check);
+  ask(L('WHO WAS IN IT?'));
+  $('#answers').replaceChildren(el('p', 'mono hint', L('PICK ALL THE ACTORS IN IT.')), chips, check);
 }
 
 const ask = t => $('#question').textContent = $('#question').dataset.t = t;
@@ -349,9 +344,9 @@ function next() {
   const r = game.r;
   if (r.film === null) return;
   if (!r.yearDone) {
-    const who = mode === 'party' ? (r.film ? 'GOT IT' : 'MISSED') : `${r.film ? 'CORRECT' : 'MISSED'}: ${name(game.cur.item)}`;
+    const who = mode === 'party' ? L(r.film ? 'GOT IT' : 'MISSED') : `${L(r.film ? 'CORRECT' : 'WRONG')}: ${name(game.cur.item)}`;
     $('#answers').replaceChildren(el('p', `mono note ${r.film ? 'ok' : 'bad'}`, who));
-    ask('WHAT YEAR?');
+    ask(L('WHAT YEAR?'));
     $('#yearbox').hidden = false;
     return;
   }
@@ -363,7 +358,7 @@ function next() {
   res.replaceChildren(el('p', 'gain', `+${r.pts}`));
   const lines = el('p', 'lines');
   lines.innerText = [...r.lines, `${name(c.item)} · ${c.year}`, c.sub].filter(Boolean).join('\n');
-  const nb = el('button', 'big', game.round >= set.rounds ? 'RESULTS' : 'NEXT');
+  const nb = el('button', 'big', L(game.round >= set.rounds ? 'RESULTS' : 'NEXT'));
   nb.onclick = nextRound;
   res.append(lines, nb);
 }
@@ -376,9 +371,9 @@ function endGame() {
   box.replaceChildren();
   if (mode === 'party' && set.players) {
     g.scores.slice(0, set.players).map((s, i) => [s, i]).sort((a, b) => b[0] - a[0])
-      .forEach(([s, i], k) => box.append(row(`PLAYER ${i + 1}`, `${s} PTS`, k ? 'row' : 'row total')));
+      .forEach(([s, i], k) => box.append(row(L('PLAYER {0}', i + 1), L('{0} PTS', s), k ? 'row' : 'row total')));
   } else {
-    if (mode === 'solo') box.append(row(`${g.scores[0]}`, 'PTS TOTAL', 'row total'));
+    if (mode === 'solo') box.append(row(`${g.scores[0]}`, L('PTS TOTAL'), 'row total'));
     g.log.forEach(l => box.append(row(l.name, `${l.year} · +${l.pts}`)));
   }
   show('end');
@@ -391,10 +386,28 @@ document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { stopAl
 $('#start').onclick = () => { leveler(); startGame(); };
 $('#again').onclick = () => { leveler(); startGame(); };
 $('#replay').onclick = () => game?.cur && playClip();
+$('#gear').onclick = () => { renderSettings(); show('settings'); };
+
+function applyLang() {
+  document.documentElement.lang = set.ui;
+  document.querySelectorAll('[data-l]').forEach(e => { e.dataset.l ||= e.textContent; e.textContent = L(e.dataset.l); if (e.classList.contains('echo')) e.dataset.t = e.textContent; });
+  if (infoArgs) $('#libinfo').textContent = L(...infoArgs);
+}
+
+function renderSettings() {
+  $('#langs').replaceChildren(...[['ui', 'APP LANGUAGE'], ['titles', 'TITLES'], ['audio', 'AUDIO']].map(([k, label]) => {
+    const d = el('div', 'opt'), sel = el('select', 'pick');
+    for (const [v, text] of LANGS) sel.append(Object.assign(el('option', '', text), { value: v, selected: set[k] === v }));
+    sel.onchange = () => { set[k] = sel.value; localStorage.gtmSet = JSON.stringify(set); if (k === 'ui') { applyLang(); renderSettings(); } };
+    d.append(el('label', 'mono', L(label)), sel);
+    return d;
+  }));
+}
 addEventListener('pagehide', stopAll);
 
 // ---------- Plex sign-in (PIN flow) and server discovery ----------
-const info = t => $('#libinfo').textContent = t;
+let infoArgs = ['LOADING LIBRARY…'];
+const info = (...a) => { infoArgs = a; $('#libinfo').textContent = L(...a); };
 const PLEXTV = { Accept: 'application/json', 'X-Plex-Client-Identifier': CID, 'X-Plex-Product': 'Guess the Movie' };
 
 async function signIn() {
@@ -427,12 +440,13 @@ async function findServer(userToken) {
   info('NO REACHABLE PLEX SERVER FOUND');
 }
 
-$('#signin').onclick = () => signIn().catch(e => info(`SIGN-IN FAILED (${e.message})`));
+$('#signin').onclick = () => signIn().catch(e => info('SIGN-IN FAILED ({0})', e.message));
 $('#signout').onclick = () => { localStorage.removeItem('gtmServer'); localStorage.removeItem('gtmToken'); localStorage.removeItem('gtmUser'); location.reload(); };
 $('#signout').hidden = !localStorage.gtmToken;
+applyLang();
 document.querySelectorAll('[data-mode]').forEach(b => b.disabled = true);
 if (!SERVER) { info('SIGN IN TO PLAY'); $('#signin').hidden = false; document.querySelectorAll('[data-mode]').forEach(b => b.hidden = true); }
 else loadLibrary().then(() => {
-  info(`${lib.movie.length} MOVIES · ${lib.show.length} SERIES`);
+  info('{0} MOVIES · {1} SERIES', lib.movie.length, lib.show.length);
   document.querySelectorAll('[data-mode]').forEach(b => b.disabled = false);
-}).catch(e => info(`CAN'T REACH PLEX (${e.message})`));
+}).catch(e => info("CAN'T REACH PLEX ({0})", e.message));

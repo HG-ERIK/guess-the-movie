@@ -24,6 +24,9 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .wide{border:2px solid var(--gold);font-size:26px;padding:10px 14px 6px;text-align:center;width:100%}
 .wide:active,.wide.on{background:var(--gold);color:var(--ink)}
 #home .mono{margin-top:14px}
+.gear{position:absolute;top:0;right:0;z-index:1;font-size:22px}
+#langs{display:flex;flex-direction:column;gap:18px;margin:24px 0}
+.pick{width:100%;font:400 26px 'Bebas Neue',sans-serif;color:var(--gold);background:var(--ink);border:2px solid var(--gold);border-radius:0;padding:10px 12px 6px;appearance:none;outline:0}
 #home .ver{margin-top:6px;font-size:9px;opacity:.5}
 .link{align-self:flex-start;text-decoration:underline;opacity:.7}
 

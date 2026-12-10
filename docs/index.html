@@ -11,53 +11,60 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/hls.min.js" defer></script>
+<script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <main class="phone">
 
 <section id="home">
+  <button class="icon gear" id="gear" aria-label="Settings">&#9881;&#xFE0E;</button>
   <h1 class="echo logo" data-t="GUESS THE MOVIE">GUESS THE MOVIE</h1>
-  <p class="mono ver">VERSION 2026.12.10-3</p>
+  <p class="mono ver">VERSION 2026.12.10-4</p>
   <p class="mono" id="libinfo">LOADING LIBRARY…</p>
-  <button class="mono link" id="signout" hidden>SIGN OUT</button>
   <div class="stack">
-    <button class="big" id="signin" hidden>SIGN IN WITH PLEX<small>OPENS PLEX.TV, THEN COME BACK HERE</small></button>
-    <button class="big" data-mode="solo">SOLO<small>GUESS ALONE, SPEED COUNTS</small></button>
-    <button class="big" data-mode="party">PASS THE PHONE<small>ONE HOLDS THE PHONE, OTHERS GUESS</small></button>
+    <button class="big" id="signin" hidden><span data-l>SIGN IN WITH PLEX</span><small data-l>OPENS PLEX.TV, THEN COME BACK HERE</small></button>
+    <button class="big" data-mode="solo"><span data-l>SOLO</span><small data-l>GUESS ALONE, SPEED COUNTS</small></button>
+    <button class="big" data-mode="party"><span data-l>PASS THE PHONE</span><small data-l>ONE HOLDS THE PHONE, OTHERS GUESS</small></button>
   </div>
 </section>
 
 <section id="setup" hidden>
   <div class="top"><button class="icon" data-home aria-label="Back">✕</button><span class="mid" id="setupTitle">SETUP</span><span class="spacer"></span></div>
   <div id="opts"></div>
-  <button class="big" id="start">START</button>
+  <button class="big" id="start" data-l>START</button>
 </section>
 
 <section id="game" hidden>
-  <div class="top"><button class="icon" data-home aria-label="Exit">✕</button><span class="mid"><span id="roundNo"></span><small id="roundInfo"></small></span><span class="pts"><span id="pts">0</span><small>PTS</small></span></div>
+  <div class="top"><button class="icon" data-home aria-label="Exit">✕</button><span class="mid"><span id="roundNo"></span><small id="roundInfo"></small></span><span class="pts"><span id="pts">0</span><small data-l>PTS</small></span></div>
   <div id="reveal" hidden></div>
   <h1 class="echo q" id="question" data-t=""></h1>
   <div class="player">
     <div class="clip" id="clip"><div class="wave" id="wave"></div><video playsinline></video><video playsinline></video><p class="mono loading" id="clipMsg"></p></div>
-    <button class="replay" id="replay" aria-label="Replay clip">↻<small>REPLAY</small></button>
+    <button class="replay" id="replay" aria-label="Replay clip">↻<small data-l>REPLAY</small></button>
   </div>
   <div id="answers"></div>
   <div id="yearbox" class="year">
     <label class="mono" id="yearLabel">RELEASE YEAR</label>
     <output id="year">2000</output>
     <div class="dial" id="dial"><div class="ruler" id="ruler"></div></div>
-    <button class="wide" id="lockYear">LOCK YEAR</button>
+    <button class="wide" id="lockYear" data-l>LOCK YEAR</button>
   </div>
   <div id="result" hidden></div>
 </section>
 
+<section id="settings" hidden>
+  <div class="top"><button class="icon" data-home aria-label="Back">✕</button><span class="mid" data-l>SETTINGS</span><span class="spacer"></span></div>
+  <div id="langs"></div>
+  <button class="mono link" id="signout" hidden data-l>SIGN OUT</button>
+</section>
+
 <section id="end" hidden>
-  <h1 class="echo q" data-t="GAME OVER">GAME OVER</h1>
+  <h1 class="echo q" data-t="GAME OVER" data-l>GAME OVER</h1>
   <div id="scores"></div>
   <div class="stack">
-    <button class="big" id="again">PLAY AGAIN</button>
-    <button class="wide" data-home>HOME</button>
+    <button class="big" id="again" data-l>PLAY AGAIN</button>
+    <button class="wide" data-home data-l>HOME</button>
   </div>
 </section>
 
