@@ -194,7 +194,7 @@ async function nextRound() {
   $('#roundInfo').textContent = mode === 'party' && set.players ? `PLAYER ${player() + 1}'S TURN` : `${set.clip}S · ${set.view === 'audio' ? 'AUDIO' : 'VIDEO'}`;
   showPts();
   $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true;
-  $('#yearbox').hidden = false; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
+  $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
   $('#yearLabel').textContent = mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR';
   $('#clip').classList.toggle('video', set.view === 'video');
   videos.forEach(v => v.classList.remove('cur'));
@@ -206,7 +206,7 @@ async function nextRound() {
   g.cur = c;
   g.next = prepare(1 - c.slot); g.next.catch(() => {});
   videos[c.slot].classList.add('cur');
-  $('#question').textContent = $('#question').dataset.t = c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?';
+  ask(c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?');
   mode === 'solo' ? (set.answer === 'search' ? renderSearch() : renderChoices()) : renderParty();
   playClip();
 }
@@ -320,17 +320,27 @@ async function renderCast() {
     all ? add(1, 'CAST') : r.lines.push('CAST MISSED');
     r.castDone = true; check.remove(); next();
   };
-  $('#answers').replaceChildren(el('p', 'mono hint', 'WHO WAS IN IT? PICK ALL.'), chips, check);
+  ask('WHO WAS IN IT?');
+  $('#answers').replaceChildren(el('p', 'mono hint', 'PICK ALL THE ACTORS IN IT.'), chips, check);
 }
 
-// Round order: title and year (any order), then the optional cast round, then the result.
+const ask = t => $('#question').textContent = $('#question').dataset.t = t;
+
+// One step at a time: title, then year, then the optional cast round, then the result.
 function next() {
   const r = game.r;
-  if (r.film === null || !r.yearDone) return;
+  if (r.film === null) return;
+  if (!r.yearDone) {
+    const who = mode === 'party' ? (r.film ? 'GOT IT' : 'MISSED') : `${r.film ? 'CORRECT' : 'MISSED'}: ${name(game.cur.item)}`;
+    $('#answers').replaceChildren(el('p', `mono note ${r.film ? 'ok' : 'bad'}`, who));
+    ask('WHAT YEAR?');
+    $('#yearbox').hidden = false;
+    return;
+  }
+  $('#yearbox').hidden = true;
   if (mode === 'solo' && set.cast && !r.castDone && game.cur.item.cast.length >= 2) return renderCast();
   const c = game.cur, res = $('#result');
   game.log.push({ name: name(c.item), year: c.year, pts: r.pts, p: player() });
-  $('#yearbox').hidden = true;
   res.hidden = false;
   res.replaceChildren(el('p', 'gain', `+${r.pts}`));
   const lines = el('p', 'lines');

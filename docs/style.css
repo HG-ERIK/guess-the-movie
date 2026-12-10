@@ -75,6 +75,7 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .chip.on{background:var(--gold);color:var(--ink)}
 .chip.miss{border-style:dashed;border-color:var(--okc);color:var(--okc)}
 .hint{margin-bottom:2px}
+.note{font-size:13px}.note.ok{color:var(--okc)}.note.bad{color:var(--badc)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .ans{justify-content:center}
 
