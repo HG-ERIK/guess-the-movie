@@ -66,7 +66,7 @@ let mode = 'solo', game = null;
 function show(id) { document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id); scrollTo(0, 0); }
 
 function renderSetup() {
-  $('#setupTitle').textContent = L(mode === 'solo' ? 'SOLO' : 'PASS THE PHONE');
+  $('#setupTitle').textContent = L(mode === 'solo' ? 'SOLO' : 'MULTIPLAYER');
   $('#opts').replaceChildren();
   for (const [k, label, vals, only] of OPTIONS) {
     if (only && only !== mode) continue;
