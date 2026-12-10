@@ -20,12 +20,12 @@
 <section id="home">
   <button class="icon gear" id="gear" aria-label="Settings">&#9881;&#xFE0E;</button>
   <h1 class="echo logo" data-t="GUESS THE MOVIE">GUESS THE MOVIE</h1>
-  <p class="mono ver">VERSION 2026.12.10-8</p>
+  <p class="mono ver">VERSION 2026.12.10-9</p>
   <p class="mono" id="libinfo">LOADING LIBRARY…</p>
   <div class="stack">
     <button class="big" id="signin" hidden><span data-l>SIGN IN WITH PLEX</span><small data-l>OPENS PLEX.TV, THEN COME BACK HERE</small></button>
     <button class="big" data-mode="solo"><span data-l>SOLO</span><small data-l>GUESS ALONE, SPEED COUNTS</small></button>
-    <button class="big" data-mode="party"><span data-l>PASS THE PHONE</span><small data-l>ONE HOLDS THE PHONE, OTHERS GUESS</small></button>
+    <button class="big" data-mode="party"><span data-l>PASS THE PHONE</span><small data-l>TAKE TURNS, EACH ONE GUESSES</small></button>
   </div>
 </section>
 
@@ -35,9 +35,18 @@
   <button class="big" id="start" data-l>START</button>
 </section>
 
+<section id="turn" hidden>
+  <div class="top"><button class="icon" data-home aria-label="Exit">✕</button><span class="mid" id="turnRound"></span><span class="spacer"></span></div>
+  <h1 class="echo logo" id="turnTitle" data-t=""></h1>
+  <div id="standings"></div>
+  <div class="stack">
+    <p class="mono" id="turnHint"></p>
+    <button class="big" id="ready" data-l>READY</button>
+  </div>
+</section>
+
 <section id="game" hidden>
   <div class="top"><button class="icon" data-home aria-label="Exit">✕</button><span class="mid"><span id="roundNo"></span><small id="roundInfo"></small></span><span class="pts"><span id="pts">0</span><small data-l>PTS</small></span></div>
-  <div id="reveal" hidden></div>
   <h1 class="echo q" id="question" data-t=""></h1>
   <div class="player">
     <div class="clip" id="clip"><div class="wave" id="wave"></div><video playsinline></video><video playsinline></video><p class="mono loading" id="clipMsg"></p></div>

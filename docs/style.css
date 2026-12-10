@@ -47,9 +47,6 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 #start{margin-top:auto}
 
 /* game */
-#reveal{margin-top:16px;border:2px solid var(--gold);padding:10px 12px 6px}
-#reveal b{display:block;font-weight:400;font-size:34px;line-height:1;color:#fff}
-#reveal span{font:700 13px var(--mono)}
 .player{display:flex;flex-direction:column;gap:6px;margin-top:clamp(8px,1.8dvh,14px)}
 .clip{height:clamp(56px,9dvh,72px);background:#0a0a0a;position:relative;overflow:hidden}
 .clip.video{height:auto;aspect-ratio:16/9;max-height:26dvh;margin:0 -20px}
@@ -80,8 +77,6 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .chip.miss{border-style:dashed;border-color:var(--okc);color:var(--okc)}
 .hint{margin-bottom:2px}
 .note{font-size:13px}.note.ok{color:var(--okc)}.note.bad{color:var(--badc)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.two .ans{justify-content:center}
 
 .year{margin-top:auto;padding-top:clamp(4px,1.6dvh,16px);text-align:center}
 .year output{display:block;font-size:clamp(34px,6.5dvh,64px);line-height:.85}
@@ -113,6 +108,11 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .srow i.zero{opacity:.35}
 .srow.total{border:0}.srow.total b,.srow.total i{font-size:clamp(30px,5.5dvh,48px)}
 
+/* hand-over */
+#standings{display:flex;flex-direction:column;gap:6px;margin:clamp(12px,3dvh,28px) 0}
+.row.on{color:#fff}
+#turn .stack .mono{margin-bottom:4px}
+
 /* end */
 #scores{display:flex;flex-direction:column;gap:8px;margin:24px 0}
 .row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--char);padding:6px 0;font-size:26px;gap:10px}
@@ -128,11 +128,12 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
   #home .stack{grid-column:2;grid-row:1/5;align-self:center;margin:0}
   #setup{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
   #opts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-content:start}
+  #turn>*{grid-column:1}#turn .top{grid-column:1/-1}#turn .stack{grid-column:2;grid-row:2/4;align-self:center;margin:0}
   #end .stack{grid-column:2;grid-row:1/3;align-self:center}
   #game{grid-template-rows:auto auto auto auto 1fr auto}
   #game>*{grid-column:2}
   #game .player{grid-column:1;grid-row:1/7;align-self:center;margin:0}
-  #game .top{grid-row:1}#reveal{grid-row:2}#question{grid-row:3}#answers{grid-row:4}#yearbox{grid-row:5;align-self:end}#result{grid-row:6}#step{grid-row:6;justify-self:end;align-self:end}
+  #game .top{grid-row:1}#question{grid-row:3}#answers{grid-row:4}#yearbox{grid-row:5;align-self:end}#result{grid-row:6}#step{grid-row:6;justify-self:end;align-self:end}
   .clip.video{margin:0;max-height:calc(100dvh - 90px)}
   .dial{margin:4px 0 8px}
   .year.locked .dial{display:none}

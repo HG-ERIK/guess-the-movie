@@ -50,13 +50,14 @@ const OPTIONS = [
   ['content', 'PLAY WITH', [['movie', 'MOVIES'], ['show', 'SERIES'], ['both', 'BOTH']]],
   ['clip', 'CLIP LENGTH', [[5, '5 SEC'], [10, '10 SEC']]],
   ['view', 'CLIP', [['video', 'VIDEO'], ['audio', 'AUDIO ONLY']]],
-  ['answer', 'ANSWER WITH', [['choice', '4 CHOICES'], ['search', 'TYPE TITLE']], 'solo'],
-  ['cast', 'CAST ROUND', [[0, 'OFF'], [1, 'ON']], 'solo'],
-  ['players', 'PLAYERS', [[0, 'QUICK'], [2, '2'], [3, '3'], [4, '4']], 'party'],
+  ['answer', 'ANSWER WITH', [['choice', '4 CHOICES'], ['search', 'TYPE TITLE']]],
+  ['cast', 'CAST ROUND', [[0, 'OFF'], [1, 'ON']]],
+  ['players', 'PLAYERS', [[2, '2'], [3, '3'], [4, '4']], 'party'],
   ['rounds', 'ROUNDS', [[5, '5'], [10, '10'], [20, '20']]],
 ];
-const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 0, rounds: 10, ui: LOCAL, titles: 'en', audio: LOCAL, ...JSON.parse(localStorage.gtmSet || '{}') };
+const set = { content: 'movie', clip: 5, view: 'video', answer: 'choice', cast: 0, players: 2, rounds: 10, ui: LOCAL, titles: 'en', audio: LOCAL, ...JSON.parse(localStorage.gtmSet || '{}') };
 if (![5, 10].includes(set.clip)) set.clip = 5; // older saves had 3 s
+if (![2, 3, 4].includes(set.players)) set.players = 2; // older saves had a no-score mode
 for (const k of ['ui', 'titles', 'audio']) if (!LANGS.some(([l]) => l === set[k])) set[k] = 'en';
 const name = x => x.t?.[set.titles] || x.title;
 const pool = () => set.content === 'both' ? [...lib.movie, ...lib.show] : lib[set.content];
@@ -186,14 +187,16 @@ $('#dial').onpointerdown = e => {
 $('#dial').onpointerup = $('#dial').onpointercancel = e => e.currentTarget.onpointermove = null;
 
 // ---------- game ----------
-const player = () => mode === 'party' && set.players ? (game.round - 1) % set.players : 0;
-const showPts = () => $('#pts').textContent = mode === 'party' && !set.players ? game.r.pts : game.scores[player()];
+// Pass the phone: players take turns, each plays a normal round; rounds are per player.
+const turns = () => mode === 'party' ? set.players : 1;
+const player = () => (game.round - 1) % turns();
+const showPts = () => $('#pts').textContent = game.scores[player()];
 const line = (label, detail, n) => game.r.lines.push([label, detail, n]);
 function add(n, label, detail = '') { game.r.pts += n; game.scores[player()] += n; line(label, detail, n); showPts(); }
 
 // Empty the game screen so nothing from the last round shows while the next one loads.
 function clearRound() {
-  $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true; $('#step').hidden = true; $('#yearLabel').className = 'mono';
+  $('#answers').replaceChildren(); $('#result').hidden = true; $('#step').hidden = true; $('#yearLabel').className = 'mono';
   $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
   videos.forEach(v => v.classList.remove('cur')); ask('');
 }
@@ -204,22 +207,36 @@ async function startGame() {
   game.next = prepare(0); game.next.catch(() => {});
   clearRound(); busy();
   $('#roundNo').textContent = $('#roundInfo').textContent = ''; $('#pts').textContent = 0;
-  show('game');
+  if (mode === 'solo') show('game'); // party shows the hand-over screen first
   const g = game;
   await loadTitles(set.titles);
   if (game === g) nextRound();
 }
 
+// Hand-over screen: whose turn it is, the standings, and READY to start the clip.
+function handover(g) {
+  const p = player(), t = $('#turnTitle');
+  t.textContent = t.dataset.t = L('PLAYER {0}', p + 1);
+  $('#turnRound').textContent = L('ROUND {0} / {1}', pad(Math.ceil(g.round / turns())), pad(set.rounds));
+  $('#standings').replaceChildren(...g.scores.slice(0, set.players).map((s, i) => {
+    const d = el('div', i === p ? 'row on' : 'row', L('PLAYER {0}', i + 1)); d.append(el('span', '', L('{0} PTS', s))); return d;
+  }));
+  $('#turnHint').textContent = L('PASS THE PHONE TO PLAYER {0}', p + 1);
+  show('turn');
+  return new Promise(res => $('#ready').onclick = () => { show('game'); res(); });
+}
+
 async function nextRound() {
-  if (game.round >= set.rounds) return endGame();
+  if (game.round >= set.rounds * turns()) return endGame();
   const g = game;
   g.round++;
   g.r = { pts: 0, lines: [], film: null, yearDone: false, castDone: false };
-  $('#roundNo').textContent = L('ROUND {0} / {1}', pad(g.round), pad(set.rounds));
-  $('#roundInfo').textContent = mode === 'party' && set.players ? L("PLAYER {0}'S TURN", player() + 1) : `${L(set.clip + ' SEC')} · ${L(set.view === 'audio' ? 'AUDIO' : 'VIDEO')}`;
+  if (mode === 'party') { await handover(g); if (game !== g) return; }
+  $('#roundNo').textContent = L('ROUND {0} / {1}', pad(Math.ceil(g.round / turns())), pad(set.rounds));
+  $('#roundInfo').textContent = mode === 'party' ? L("PLAYER {0}'S TURN", player() + 1) : `${L(set.clip + ' SEC')} · ${L(set.view === 'audio' ? 'AUDIO' : 'VIDEO')}`;
   showPts();
   clearRound();
-  $('#yearLabel').textContent = L(mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR');
+  $('#yearLabel').textContent = L('RELEASE YEAR');
   $('#clip').classList.toggle('video', set.view === 'video');
   busy();
   let c;
@@ -229,7 +246,7 @@ async function nextRound() {
   g.next = prepare(1 - c.slot); g.next.catch(() => {});
   videos[c.slot].classList.add('cur');
   ask(L(c.item.kind === 'show' ? 'WHICH SERIES?' : 'WHICH MOVIE?'));
-  mode === 'solo' ? (set.answer === 'search' ? renderSearch() : renderChoices()) : renderParty();
+  set.answer === 'search' ? renderSearch() : renderChoices();
   playClip();
 }
 
@@ -291,7 +308,7 @@ function answerFilm(ok) {
   if (inp) { inp.disabled = true; skip?.remove(); }
   if (ok) {
     add(1, L('TITLE'), L('CORRECT'));
-    if (mode === 'solo' && (!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, L('FAST'));
+    if ((!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, L('FAST'));
     if (set.clip === 5 || set.view === 'audio') add(1, L('HARD SETTINGS'));
   } else { line(L('TITLE'), L('WRONG'), 0); navigator.vibrate?.(80); }
   next();
@@ -308,21 +325,6 @@ $('#lockYear').onclick = () => {
   $('#year').innerHTML = `${year}<small>→ ${real}</small>`;
   next();
 };
-
-function renderParty() {
-  const c = game.cur, rv = $('#reveal'), btn = el('button', 'wide', L('SHOW ANSWER'));
-  rv.hidden = false;
-  rv.replaceChildren(btn);
-  btn.onclick = () => {
-    rv.innerHTML = '';
-    rv.append(el('b', '', name(c.item)), el('span', '', [[c.item.title, c.item.orig].find(t => t !== name(c.item)), c.sub].filter(Boolean).join(' · ')));
-  };
-  const two = el('div', 'two'), yes = el('button', 'ans', L('GOT IT')), no = el('button', 'ans', L('MISSED'));
-  yes.onclick = () => { yes.classList.add('ok'); no.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(true); };
-  no.onclick = () => { no.classList.add('bad'); yes.classList.add('dim'); yes.disabled = no.disabled = true; answerFilm(false); };
-  two.append(yes, no);
-  $('#answers').append(two);
-}
 
 async function renderCast() {
   const r = game.r, item = game.cur.item, real = item.cast.slice(0, 3);
@@ -361,7 +363,7 @@ $('#step').onclick = () => {
   $('#step').hidden = true;
   if (!r.yearDone) { $('#answers').replaceChildren(); ask(L('WHAT YEAR?')); $('#yearbox').hidden = false; return; }
   $('#yearbox').hidden = true;
-  if (mode === 'solo' && set.cast && !r.castDone && game.cur.item.cast.length >= 2) return renderCast();
+  if (set.cast && !r.castDone && game.cur.item.cast.length >= 2) return renderCast();
   const c = game.cur, res = $('#result');
   game.log.push({ name: name(c.item), year: c.year, pts: r.pts, p: player() });
   $('#answers').replaceChildren(); ask(L('RESULTS'));
@@ -370,7 +372,7 @@ $('#step').onclick = () => {
     const d = el('div', cls); d.append(el('b', '', label), el('span', n ? 'ok' : 'bad', detail), el('i', n ? '' : 'zero', n ? `+${n}` : '0')); return d;
   };
   if (c.sub) film.append(el('small', '', c.sub));
-  const nb = el('button', 'big', L(game.round >= set.rounds ? 'RESULTS' : 'NEXT'));
+  const nb = el('button', 'big', L(game.round >= set.rounds * turns() ? 'RESULTS' : 'NEXT'));
   nb.onclick = nextRound;
   const foot = el('div', 'foot');
   foot.append(row(L('TOTAL'), '', r.pts, 'srow total'), nb);
@@ -383,11 +385,11 @@ function endGame() {
   const g = game; game = null; stopAll();
   const box = $('#scores'), row = (a, b, cls = 'row') => { const d = el('div', cls, a); d.append(el('span', '', b)); return d; };
   box.replaceChildren();
-  if (mode === 'party' && set.players) {
+  if (mode === 'party') {
     g.scores.slice(0, set.players).map((s, i) => [s, i]).sort((a, b) => b[0] - a[0])
       .forEach(([s, i], k) => box.append(row(L('PLAYER {0}', i + 1), L('{0} PTS', s), k ? 'row' : 'row total')));
   } else {
-    if (mode === 'solo') box.append(row(`${g.scores[0]}`, L('PTS TOTAL'), 'row total'));
+    box.append(row(`${g.scores[0]}`, L('PTS TOTAL'), 'row total'));
     g.log.forEach(l => box.append(row(l.name, `${l.year} · +${l.pts}`)));
   }
   show('end');

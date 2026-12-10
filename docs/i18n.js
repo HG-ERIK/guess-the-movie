@@ -2,6 +2,7 @@
 // UI text by language, keyed by the English text. {0}, {1} are filled in by L().
 const I18N = {
   hu: {
+    'READY': 'KÉSZ', 'PASS THE PHONE TO PLAYER {0}': 'ADD ÁT A TELEFONT: {0}. JÁTÉKOS', 'TAKE TURNS, EACH ONE GUESSES': 'FELVÁLTVA, MINDENKI MAGÁNAK TIPPEL',
     'TOTAL': 'ÖSSZESEN',
     'YEAR': 'ÉV',
     'SIGN OUT': 'KIJELENTKEZÉS', 'SIGN IN WITH PLEX': 'BELÉPÉS PLEX-FIÓKKAL', 'OPENS PLEX.TV, THEN COME BACK HERE': 'MEGNYITJA A PLEX.TV-T, UTÁNA GYERE VISSZA',
@@ -26,6 +27,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nincs elég cím a könyvtárban ehhez a beállításhoz.',
   },
   de: {
+    'READY': 'BEREIT', 'PASS THE PHONE TO PLAYER {0}': 'GIB DAS HANDY AN SPIELER {0}', 'TAKE TURNS, EACH ONE GUESSES': 'ABWECHSELND, JEDER RÄT SELBST',
     'TOTAL': 'GESAMT',
     'YEAR': 'JAHR',
     'SIGN OUT': 'ABMELDEN', 'SIGN IN WITH PLEX': 'MIT PLEX ANMELDEN', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ÖFFNET PLEX.TV, DANN HIERHER ZURÜCK',
@@ -50,6 +52,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nicht genug Titel in der Bibliothek für diese Auswahl.',
   },
   fr: {
+    'READY': 'PRÊT', 'PASS THE PHONE TO PLAYER {0}': 'PASSE LE TÉLÉPHONE AU JOUEUR {0}', 'TAKE TURNS, EACH ONE GUESSES': 'CHACUN SON TOUR, CHACUN DEVINE',
     'TOTAL': 'TOTAL',
     'YEAR': 'ANNÉE',
     'SIGN OUT': 'DÉCONNEXION', 'SIGN IN WITH PLEX': 'CONNEXION AVEC PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'OUVRE PLEX.TV, PUIS REVENEZ ICI',
@@ -74,6 +77,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Pas assez de titres dans la bibliothèque pour ce choix.',
   },
   it: {
+    'READY': 'PRONTO', 'PASS THE PHONE TO PLAYER {0}': 'PASSA IL TELEFONO AL GIOCATORE {0}', 'TAKE TURNS, EACH ONE GUESSES': 'A TURNO, OGNUNO INDOVINA',
     'TOTAL': 'TOTALE',
     'YEAR': 'ANNO',
     'SIGN OUT': 'ESCI', 'SIGN IN WITH PLEX': 'ACCEDI CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'APRE PLEX.TV, POI TORNA QUI',
@@ -98,6 +102,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Non ci sono abbastanza titoli nella libreria per questa scelta.',
   },
   es: {
+    'READY': 'LISTO', 'PASS THE PHONE TO PLAYER {0}': 'PASA EL MÓVIL AL JUGADOR {0}', 'TAKE TURNS, EACH ONE GUESSES': 'POR TURNOS, CADA UNO ADIVINA',
     'TOTAL': 'TOTAL',
     'YEAR': 'AÑO',
     'SIGN OUT': 'CERRAR SESIÓN', 'SIGN IN WITH PLEX': 'ENTRAR CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ABRE PLEX.TV, LUEGO VUELVE AQUÍ',
