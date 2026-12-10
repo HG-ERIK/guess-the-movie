@@ -41,7 +41,13 @@ async function loadTitles(lang) {
 
 // ---------- settings ----------
 // Title and audio language: English or the phone's own language.
-const LANG = navigator.language || 'en', LOCAL = LANG.slice(0, 2).toLowerCase();
+// Phone language first; an English phone falls back to the country of its time zone.
+const ZONES = { Budapest: 'hu', Rome: 'it', Paris: 'fr', Berlin: 'de', Vienna: 'de', Zurich: 'de', Madrid: 'es', Lisbon: 'pt', Amsterdam: 'nl', Brussels: 'nl',
+  Warsaw: 'pl', Prague: 'cs', Bratislava: 'sk', Bucharest: 'ro', Belgrade: 'sr', Zagreb: 'hr', Ljubljana: 'sl', Athens: 'el', Stockholm: 'sv', Oslo: 'no',
+  Copenhagen: 'da', Helsinki: 'fi', Kiev: 'uk', Kyiv: 'uk', Istanbul: 'tr', Moscow: 'ru' };
+const LANG = (navigator.languages || [navigator.language]).find(l => !/^en/i.test(l))
+  || ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()] || 'en';
+const LOCAL = LANG.slice(0, 2).toLowerCase();
 const LANGS = [...new Set(['en', LOCAL])].map(l => [l, new Intl.DisplayNames(['en'], { type: 'language' }).of(l).toUpperCase()]);
 const OPTIONS = [
   ['content', 'PLAY WITH', [['movie', 'MOVIES'], ['show', 'SERIES'], ['both', 'BOTH']]],
