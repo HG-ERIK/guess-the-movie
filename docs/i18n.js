@@ -2,8 +2,9 @@
 // UI text by language, keyed by the English text. {0}, {1} are filled in by L().
 const I18N = {
   hu: {
+    'YEAR': 'ÉV',
     'SIGN OUT': 'KIJELENTKEZÉS', 'SIGN IN WITH PLEX': 'BELÉPÉS PLEX-FIÓKKAL', 'OPENS PLEX.TV, THEN COME BACK HERE': 'MEGNYITJA A PLEX.TV-T, UTÁNA GYERE VISSZA',
-    'SOLO': 'EGYÉNI', 'GUESS ALONE, SPEED COUNTS': 'EGYEDÜL, A GYORSASÁG IS SZÁMÍT', 'PASS THE PHONE': 'ADD TOVÁBB',
+    'SOLO': 'SZÓLÓ', 'GUESS ALONE, SPEED COUNTS': 'EGYEDÜL, A GYORSASÁG IS SZÁMÍT', 'PASS THE PHONE': 'ADD TOVÁBB',
     'ONE HOLDS THE PHONE, OTHERS GUESS': 'EGY TARTJA A TELEFONT, A TÖBBIEK TALÁLGATNAK', 'START': 'INDÍTÁS', 'PTS': 'PONT', 'REPLAY': 'ÚJRA',
     'RELEASE YEAR': 'MEGJELENÉS ÉVE', 'LOCK YEAR': 'ÉV RÖGZÍTÉSE', 'GAME OVER': 'VÉGE', 'PLAY AGAIN': 'ÚJ JÁTÉK', 'HOME': 'FŐOLDAL',
     'SETTINGS': 'BEÁLLÍTÁSOK', 'APP LANGUAGE': 'AZ APP NYELVE', 'TITLES': 'CÍMEK', 'AUDIO': 'HANG', 'LOADING LIBRARY…': 'KÖNYVTÁR BETÖLTÉSE…',
@@ -24,6 +25,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nincs elég cím a könyvtárban ehhez a beállításhoz.',
   },
   de: {
+    'YEAR': 'JAHR',
     'SIGN OUT': 'ABMELDEN', 'SIGN IN WITH PLEX': 'MIT PLEX ANMELDEN', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ÖFFNET PLEX.TV, DANN HIERHER ZURÜCK',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'ALLEIN RATEN, TEMPO ZÄHLT', 'PASS THE PHONE': 'HANDY WEITERGEBEN',
     'ONE HOLDS THE PHONE, OTHERS GUESS': 'EINER HÄLT DAS HANDY, DIE ANDEREN RATEN', 'START': 'LOS', 'PTS': 'PKT', 'REPLAY': 'NOCHMAL',
@@ -46,6 +48,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Nicht genug Titel in der Bibliothek für diese Auswahl.',
   },
   fr: {
+    'YEAR': 'ANNÉE',
     'SIGN OUT': 'DÉCONNEXION', 'SIGN IN WITH PLEX': 'CONNEXION AVEC PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'OUVRE PLEX.TV, PUIS REVENEZ ICI',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'SEUL, LA VITESSE COMPTE', 'PASS THE PHONE': 'PASSE LE TÉLÉPHONE',
     'ONE HOLDS THE PHONE, OTHERS GUESS': 'UN TIENT LE TÉLÉPHONE, LES AUTRES DEVINENT', 'START': "C'EST PARTI", 'PTS': 'PTS', 'REPLAY': 'REVOIR',
@@ -68,6 +71,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Pas assez de titres dans la bibliothèque pour ce choix.',
   },
   it: {
+    'YEAR': 'ANNO',
     'SIGN OUT': 'ESCI', 'SIGN IN WITH PLEX': 'ACCEDI CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'APRE PLEX.TV, POI TORNA QUI',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'DA SOLO, CONTA LA VELOCITÀ', 'PASS THE PHONE': 'PASSA IL TELEFONO',
     'ONE HOLDS THE PHONE, OTHERS GUESS': 'UNO TIENE IL TELEFONO, GLI ALTRI INDOVINANO', 'START': 'VIA', 'PTS': 'PT', 'REPLAY': 'RIVEDI',
@@ -90,6 +94,7 @@ const I18N = {
     'Not enough titles in the library for this choice.': 'Non ci sono abbastanza titoli nella libreria per questa scelta.',
   },
   es: {
+    'YEAR': 'AÑO',
     'SIGN OUT': 'CERRAR SESIÓN', 'SIGN IN WITH PLEX': 'ENTRAR CON PLEX', 'OPENS PLEX.TV, THEN COME BACK HERE': 'ABRE PLEX.TV, LUEGO VUELVE AQUÍ',
     'SOLO': 'SOLO', 'GUESS ALONE, SPEED COUNTS': 'SOLO, LA VELOCIDAD CUENTA', 'PASS THE PHONE': 'PASA EL MÓVIL',
     'ONE HOLDS THE PHONE, OTHERS GUESS': 'UNO SOSTIENE EL MÓVIL, LOS DEMÁS ADIVINAN', 'START': 'EMPEZAR', 'PTS': 'PTS', 'REPLAY': 'REPETIR',

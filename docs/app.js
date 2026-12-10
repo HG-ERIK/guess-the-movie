@@ -187,7 +187,8 @@ $('#dial').onpointerup = $('#dial').onpointercancel = e => e.currentTarget.onpoi
 // ---------- game ----------
 const player = () => mode === 'party' && set.players ? (game.round - 1) % set.players : 0;
 const showPts = () => $('#pts').textContent = mode === 'party' && !set.players ? game.r.pts : game.scores[player()];
-function add(n, why) { game.r.pts += n; game.scores[player()] += n; game.r.lines.push(`+${n} ${why}`); showPts(); }
+const line = (...a) => game.r.lines.push(a.filter(Boolean).join(' – '));
+function add(n, label, detail = '') { game.r.pts += n; game.scores[player()] += n; line(label, detail, `+${n}`); showPts(); }
 
 async function startGame() {
   if (pool().length < 4) return alert(L('Not enough titles in the library for this choice.'));
@@ -207,7 +208,7 @@ async function nextRound() {
   $('#roundNo').textContent = L('ROUND {0} / {1}', pad(g.round), pad(set.rounds));
   $('#roundInfo').textContent = mode === 'party' && set.players ? L("PLAYER {0}'S TURN", player() + 1) : `${L(set.clip + ' SEC')} · ${L(set.view === 'audio' ? 'AUDIO' : 'VIDEO')}`;
   showPts();
-  $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true;
+  $('#answers').replaceChildren(); $('#reveal').hidden = true; $('#result').hidden = true; $('#step').hidden = true; $('#yearLabel').className = 'mono';
   $('#yearbox').hidden = true; $('#yearbox').classList.remove('locked'); $('#lockYear').hidden = false; setYear(2000);
   $('#yearLabel').textContent = L(mode === 'party' ? 'THEIR YEAR GUESS' : 'RELEASE YEAR');
   $('#clip').classList.toggle('video', set.view === 'video');
@@ -282,10 +283,10 @@ function answerFilm(ok) {
   r.film = ok;
   if (inp) { inp.disabled = true; skip?.remove(); }
   if (ok) {
-    add(1, L('TITLE'));
+    add(1, L('TITLE'), L('CORRECT'));
     if (mode === 'solo' && (!r.t0 || performance.now() - r.t0 <= (set.clip + 3) * 1000)) add(1, L('FAST'));
     if (set.clip === 5 || set.view === 'audio') add(1, L('HARD SETTINGS'));
-  } else r.lines.push(L('TITLE MISSED'));
+  } else line(L('TITLE'), L('WRONG'), '0');
   next();
 }
 
@@ -293,7 +294,9 @@ $('#lockYear').onclick = () => {
   const r = game.r, real = game.cur.year, d = Math.abs(year - real);
   if (r.yearDone) return;
   r.yearDone = true;
-  if (d === 0) add(2, L('EXACT YEAR')); else if (d <= 3) add(1, L('YEAR CLOSE')); else r.lines.push(L('YEAR OFF BY {0}', d));
+  const detail = L(d ? 'YEAR OFF BY {0}' : 'EXACT YEAR', d);
+  if (d === 0) add(2, L('YEAR'), detail); else if (d <= 3) add(1, L('YEAR'), detail); else line(L('YEAR'), detail, '0');
+  $('#yearLabel').textContent = detail; $('#yearLabel').className = `mono note ${d <= 3 ? 'ok' : 'bad'}`;
   $('#yearbox').classList.add('locked'); $('#lockYear').hidden = true;
   $('#year').innerHTML = `${year}<small>→ ${real}</small>`;
   next();
@@ -330,7 +333,7 @@ async function renderCast() {
       if (on !== isReal) all = false;
       b.disabled = true;
     }
-    all ? add(1, L('CAST')) : r.lines.push(L('CAST MISSED'));
+    all ? add(1, L('CAST'), L('CORRECT')) : line(L('CAST'), L('WRONG'), '0');
     r.castDone = true; check.remove(); next();
   };
   ask(L('WHO WAS IN IT?'));
@@ -339,21 +342,22 @@ async function renderCast() {
 
 const ask = t => $('#question').textContent = $('#question').dataset.t = t;
 
-// One step at a time: title, then year, then the optional cast round, then the result.
+// One step at a time: title, then year, then the optional cast round, then the result. Each step ends with a NEXT button.
 function next() {
+  if (game.r.film === null) return;
+  $('#step').textContent = L('NEXT');
+  $('#step').hidden = false;
+}
+
+$('#step').onclick = () => {
   const r = game.r;
-  if (r.film === null) return;
-  if (!r.yearDone) {
-    const who = mode === 'party' ? L(r.film ? 'GOT IT' : 'MISSED') : `${L(r.film ? 'CORRECT' : 'WRONG')}: ${name(game.cur.item)}`;
-    $('#answers').replaceChildren(el('p', `mono note ${r.film ? 'ok' : 'bad'}`, who));
-    ask(L('WHAT YEAR?'));
-    $('#yearbox').hidden = false;
-    return;
-  }
+  $('#step').hidden = true;
+  if (!r.yearDone) { $('#answers').replaceChildren(); ask(L('WHAT YEAR?')); $('#yearbox').hidden = false; return; }
   $('#yearbox').hidden = true;
   if (mode === 'solo' && set.cast && !r.castDone && game.cur.item.cast.length >= 2) return renderCast();
   const c = game.cur, res = $('#result');
   game.log.push({ name: name(c.item), year: c.year, pts: r.pts, p: player() });
+  $('#answers').replaceChildren(); ask(L('RESULTS'));
   res.hidden = false;
   res.replaceChildren(el('p', 'gain', `+${r.pts}`));
   const lines = el('p', 'lines');
@@ -361,7 +365,7 @@ function next() {
   const nb = el('button', 'big', L(game.round >= set.rounds ? 'RESULTS' : 'NEXT'));
   nb.onclick = nextRound;
   res.append(lines, nb);
-}
+};
 
 const stopAll = () => { stopSlot(0); stopSlot(1); };
 

@@ -24,7 +24,7 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .wide{border:2px solid var(--gold);font-size:26px;padding:10px 14px 6px;text-align:center;width:100%}
 .wide:active,.wide.on{background:var(--gold);color:var(--ink)}
 #home .mono{margin-top:14px}
-.gear{position:absolute;top:0;right:0;z-index:1;font-size:22px}
+.gear{position:absolute;top:clamp(16px,5dvh,40px);right:0;z-index:1;font-size:22px}
 #langs{display:flex;flex-direction:column;gap:18px;margin:24px 0}
 .pick{width:100%;font:400 26px 'Bebas Neue',sans-serif;color:var(--gold);background:var(--ink);border:2px solid var(--gold);border-radius:0;padding:10px 12px 6px;appearance:none;outline:0}
 #home .ver{margin-top:6px;font-size:9px;opacity:.5}
@@ -94,8 +94,11 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
 .ruler span{position:absolute;top:32px;translate:-50%;font:700 11px var(--mono);color:#aaa}
 .year .wide{font-size:clamp(20px,2.8dvh,26px);padding:clamp(5px,1.2dvh,10px) 14px clamp(2px,.8dvh,6px)}
 .year.locked .dial{opacity:.35;pointer-events:none}
+.year label.note{font:400 clamp(24px,4dvh,32px) 'Bebas Neue',sans-serif;letter-spacing:.02em}
 
 #result{margin-top:auto;padding-top:clamp(6px,1.6dvh,16px);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+#step{margin-top:auto;align-self:flex-end;min-width:50%;text-align:center}
+#yearbox:not([hidden])~#step{margin-top:8px}
 #result .big{grid-column:2;grid-row:1/3;margin:0 6px 6px 0}
 #result .gain{font-size:clamp(32px,6dvh,64px);line-height:.85;text-align:center}
 #result .lines{font:700 11px var(--mono);text-align:center;margin:4px 0 8px;line-height:1.7}
@@ -119,7 +122,7 @@ section{position:relative;display:flex;flex-direction:column;flex:1}
   #game{grid-template-rows:auto auto auto auto 1fr auto}
   #game>*{grid-column:2}
   #game .player{grid-column:1;grid-row:1/7;align-self:center;margin:0}
-  #game .top{grid-row:1}#reveal{grid-row:2}#question{grid-row:3}#answers{grid-row:4}#yearbox{grid-row:5;align-self:end}#result{grid-row:6}
+  #game .top{grid-row:1}#reveal{grid-row:2}#question{grid-row:3}#answers{grid-row:4}#yearbox{grid-row:5;align-self:end}#result{grid-row:6}#step{grid-row:6;justify-self:end;align-self:end}
   .clip.video{margin:0;max-height:calc(100dvh - 90px)}
   .dial{margin:4px 0 8px}
   .year.locked .dial{display:none}
